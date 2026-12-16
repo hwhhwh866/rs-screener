@@ -48,15 +48,16 @@ def universe():
     out = {}
     for r in rows:
         sym = str(r["symbol"]).strip().replace("/", "-")
-        if not sym or num(r.get("marketCap")) <= 2e9 or num(r.get("lastsale")) < 10:
+        if not sym or num(r.get("marketCap")) <= 3e8 or num(r.get("lastsale")) < 10:
             continue
         if any(k in sym for k in ["^", "."]):
             continue
         out[sym] = {"name": str(r.get("name", sym)), "sector": str(r.get("sector") or "Unknown"),
-                    "industry": str(r.get("industry") or "Unknown")}
+                    "industry": str(r.get("industry") or "Unknown"),
+                    "mktcap_b": num(r.get("marketCap"))/1e9}
     for s_ in EXTRA:
-        out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth"})
-    print(f"Nasdaq listed {len(rows)} -> prefiltered (mcap>$2B, price>=$10) {len(out)}")
+        out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth", "mktcap_b": 0})
+    print(f"Nasdaq listed {len(rows)} -> prefiltered (mcap>$300M, price>=$10) {len(out)}")
     return out
 
 
@@ -146,7 +147,7 @@ def metrics(ticker, df, spy, qqq, meta):
     rs_raw_lag20 = (0.4*ret_at(c,63,20) + 0.2*(ret_at(c,126,20)-ret_at(c,63,20))
                     + 0.2*(ret_at(c,189,20)-ret_at(c,126,20)) + 0.2*(ret_at(c,252,20)-ret_at(c,189,20)))
     return {
-        "ticker": ticker, "name": meta["name"], "sector": meta["sector"], "industry": meta["industry"],
+        "ticker": ticker, "name": meta["name"], "sector": meta["sector"], "industry": meta["industry"], "mktcap_b": meta.get("mktcap_b",0),
         "close": float(c.iloc[-1]),
         "vs20ema_pct": float(c.iloc[-1] / ema20.iloc[-1] - 1) * 100,
         "vs50_pct": float(c.iloc[-1] / sma50.iloc[-1] - 1) * 100,

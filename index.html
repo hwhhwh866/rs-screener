@@ -40,11 +40,12 @@ td.l,th.l{text-align:left}
 </div>
 <div class="controls" id="controls">
 <input id="q" placeholder="搜尋代號／行業" size="16">
+<select id="uni"><option value="">全部市值 &gt;US$3億</option><option value="large">大型 &gt;US$20億（J Law）</option><option value="mid">中型 US$3–20億</option><option value="mega">超大型 &gt;US$100億</option></select>
 <select id="tier"><option value="">全部級別</option><option>A-ready</option><option>B-watch</option></select>
 <select id="view"><option value="">全部股票</option><option value="off">進攻型 Beta≥0.9</option><option value="ad">A/D A 或 B</option><option value="near">接近 pivot ≤6%</option><option value="setup">有 Setup</option><option value="ev70">EV 分 ≥70</option></select>
 </div>
 <div class="tablebox"><table id="tbl"></table></div>
-<p class="note">方法：全美上市股票先以市值 &gt; US$20 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。每日美股收市後由 GitHub Actions 自動更新。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，未經 backtest 驗證，唔代表真實期望值。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
+<p class="note">方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。每日美股收市後由 GitHub Actions 自動更新。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，未經 backtest 驗證，唔代表真實期望值。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
 </div>
 <script>
 let D=null,tab='stocks',sortKey='composite',sortDir=-1;
@@ -60,19 +61,20 @@ function render(){
   <div class="card"><b>${b.above50}%</b><span>股票高於 50 日線</span></div>
   <div class="card"><b>${b.above200}%</b><span>股票高於 200 日線</span></div>
   <div class="card"><b>${b.rsNewHigh}</b><span>RS 線 10 日內創新高</span></div>`;
- document.getElementById('controls').style.display=tab==='stocks'?'flex':'none';
+ document.getElementById('controls').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
  if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else renderEtfs();
 }
 function head(cols){return '<tr>'+cols.map(c=>`<th class="${c[2]||''}" onclick="sortBy('${c[0]}')">${c[1]}</th>`).join('')+'</tr>'}
 function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}render()}
 function sorted(rows){return rows.slice().sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (x>y?1:x<y?-1:0)*sortDir})}
 function renderStocks(){
- const q=document.getElementById('q').value.toUpperCase(),tier=document.getElementById('tier').value,view=document.getElementById('view').value;
- let rows=D.stocks.filter(s=>(!q||s.ticker.includes(q)||(s.industry||'').toUpperCase().includes(q))&&(!tier||s.tier===tier)
+ const q=document.getElementById('q').value.toUpperCase(),tier=document.getElementById('tier').value,view=document.getElementById('view').value,uni=document.getElementById('uni').value;
+ const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
+ let rows=D.stocks.filter(s=>uniOk(s)&&(!q||s.ticker.includes(q)||(s.industry||'').toUpperCase().includes(q))&&(!tier||s.tier===tier)
   &&(view!=='off'||s.beta>=0.9)&&(view!=='ad'||['A','B'].includes(s.ad_rating))&&(view!=='near'||s.dist_pivot_pct<=6)&&(view!=='setup'||(s.setup_label&&s.setup_label!=='—'))&&(view!=='ev70'||s.ev_score>=70));
  rows=sorted(rows).slice(0,200);
- document.getElementById('tbl').innerHTML=head([['ticker','代號'],['industry','行業','l'],['group_rank','組排名'],['composite','綜合分'],['tier','級別'],['close','收市'],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy','63日跑贏SPY%'],['vs50_pct','vs50日%'],['vs200_pct','vs200日%'],['dist_pivot_pct','距pivot%'],['adr_pct','ADR%'],['beta','Beta'],['ev_score','EV分'],['setup_label','Setup','l']])
- +rows.map(s=>`<tr><td>${s.ticker}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td><b>${fmt(s.ev_score,0)}</b></td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
+ document.getElementById('tbl').innerHTML=head([['ticker','代號'],['industry','行業','l'],['group_rank','組排名'],['composite','綜合分'],['tier','級別'],['close','收市'],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy','63日跑贏SPY%'],['vs50_pct','vs50日%'],['vs200_pct','vs200日%'],['dist_pivot_pct','距pivot%'],['adr_pct','ADR%'],['beta','Beta'],['ev_score','EV分'],['mktcap_b','市值US$B'],['setup_label','Setup','l']])
+ +rows.map(s=>`<tr><td>${s.ticker}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.mktcap_b,1)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
 }
 function renderGroups(){
  const rows=sorted(D.groups);
@@ -85,7 +87,8 @@ function renderEtfs(){
  +rows.map(e=>`<tr><td>${e.etf}</td><td class="l">${e.theme}</td><td class="${cls(e.ret21)}">${fmt(e.ret21)}</td><td class="${cls(e.ret63)}">${fmt(e.ret63)}</td><td class="${cls(e.excess63)}">${fmt(e.excess63)}</td><td class="${cls(e.excess126)}">${fmt(e.excess126)}</td><td class="${cls(e.vs200_pct)}">${fmt(e.vs200_pct)}</td><td class="neg">${fmt(e.drawdown52w)}</td></tr>`).join('');
 }
 function renderSetups(){
- let rows=D.stocks.filter(s=>s.setup_label&&s.setup_label!=='—');
+ const uni=document.getElementById('uni').value;const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
+ let rows=D.stocks.filter(s=>uniOk(s)&&s.setup_label&&s.setup_label!=='—');
  rows=sorted(rows).slice(0,100);
  document.getElementById('tbl').innerHTML=head([['ticker','代號'],['setup_label','Setup','l'],['ev_score','EV分'],['composite','綜合分'],['industry','行業','l'],['group_rank','組排名'],['close','收市'],['rs_rating','RS'],['dist_pivot_pct','距pivot%'],['stop_dist_pct','止蝕距離%'],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct','跳空%'],['vol_surge','量比']])
  +rows.map(s=>`<tr><td>${s.ticker}</td><td class="l">${s.setup_label}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.composite)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
@@ -102,7 +105,8 @@ function renderNews(){
  document.getElementById('tbl').innerHTML=html;
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sortKey=tab==='stocks'?'composite':tab==='groups'?'group_rank':tab==='setups'?'ev_score':'excess63';sortDir=tab==='groups'?1:-1;function renderSetups(){
- let rows=D.stocks.filter(s=>s.setup_label&&s.setup_label!=='—');
+ const uni=document.getElementById('uni').value;const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
+ let rows=D.stocks.filter(s=>uniOk(s)&&s.setup_label&&s.setup_label!=='—');
  rows=sorted(rows).slice(0,100);
  document.getElementById('tbl').innerHTML=head([['ticker','代號'],['setup_label','Setup','l'],['ev_score','EV分'],['composite','綜合分'],['industry','行業','l'],['group_rank','組排名'],['close','收市'],['rs_rating','RS'],['dist_pivot_pct','距pivot%'],['stop_dist_pct','止蝕距離%'],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct','跳空%'],['vol_surge','量比']])
  +rows.map(s=>`<tr><td>${s.ticker}</td><td class="l">${s.setup_label}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.composite)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
@@ -119,7 +123,7 @@ function renderNews(){
  document.getElementById('tbl').innerHTML=html;
 }
 document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
-['q','tier','view'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+['q','tier','view','uni'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 </script>
 </body>
 </html>
