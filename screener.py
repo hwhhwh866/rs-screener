@@ -114,6 +114,8 @@ def metrics(ticker, df, spy, qqq, meta):
     c, v = j["close"], j["volume"]
     sma20, sma50, sma200 = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
     ema20 = c.ewm(span=20, adjust=False).mean()
+    ema9 = c.ewm(span=9, adjust=False).mean()
+    ema21 = c.ewm(span=21, adjust=False).mean()
     rs = c / j["spy"]
     rs_q = c / j["qqq"]
     dollar_vol_m = (c * v).rolling(20).mean().iloc[-1] / 1e6
@@ -167,6 +169,15 @@ def metrics(ticker, df, spy, qqq, meta):
         "pivot20": float(hi20.iloc[-1]),
         "dist_pivot_pct": float(hi20.iloc[-1] / c.iloc[-1] - 1) * 100,
         "ad_raw": ad_raw, "rs_raw_lag20": rs_raw_lag20,
+        "vs9ema_pct": float(c.iloc[-1] / ema9.iloc[-1] - 1) * 100,
+        "vs21ema_pct": float(c.iloc[-1] / ema21.iloc[-1] - 1) * 100,
+        "ema9_rising": bool(ema9.iloc[-1] > ema9.iloc[-6]),
+        "gap_pct": float(j["open"].iloc[-1] / c.iloc[-2] - 1) * 100,
+        "day_chg_pct": float(c.iloc[-1] / c.iloc[-2] - 1) * 100,
+        "vol_surge": float(v.iloc[-1] / v.tail(51).head(50).mean()),
+        "day_low": float(j["low"].iloc[-1]),
+        "low10": float(j["low"].tail(10).min()),
+        "ret10": ret(c, 10),
         "excess63_lag20": ret_at(c,63,20) - ret_at(j["spy"],63,20),
     }
 
@@ -270,6 +281,31 @@ def main():
     # Hard filters (J Law Stage 2 style): above rising 200MA, liquid.
     hard = df[(df.vs200_pct > 0) & df.sma200_rising & (df.dollar_vol_m >= 30) & (df.close >= 10)].copy()
     hard["tier"] = np.where((hard.vs50_pct > 0) & (hard.rs_rating >= 80), "A-ready", "B-watch")
+    # --- Setup classification (J Law / Martin Luk / Qullamaggie style) ---
+    def classify(r):
+        setups=[]
+        if r.gap_pct>=4 and r.vol_surge>=2 and r.day_chg_pct>0: setups.append("Episodic Pivot")
+        if 0<=r.dist_pivot_pct<=3 and r.range10_pct<r.adr_pct*3 and r.rs_rating>=80: setups.append("Breakout 近 pivot")
+        if abs(r.vs9ema_pct)<=2.5 and r.ema9_rising and r.ret63>=15 and r.vol_ratio_5_20<0.9: setups.append("Pullback 9EMA")
+        elif abs(r.vs21ema_pct)<=2.5 and r.ret63>=15 and r.vol_ratio_5_20<0.9: setups.append("Pullback 21EMA")
+        if r.rs_new_high_10d and r.price_vs_52w_high_pct<-3: setups.append("RS 線先創新高")
+        if r.range10_pct<r.adr_pct*2 and r.dist_pivot_pct<=6 and r.rs_rating>=85: setups.append("Tight base")
+        return setups
+    hard["setups"]=hard.apply(lambda r: classify(r),axis=1)
+    # stop distance proxy: tighter of day low / 10d low, capped concept 0.5*ADR (Martin Luk)
+    hard["stop_dist_pct"]=((hard.close/hard.low10-1)*100).clip(lower=0.8,upper=12)
+    # EV proxy score 0-100: setup quality + tight stop + ADR room + RS + group + liquidity - extension
+    ev=pd.Series(0.0,index=hard.index)
+    ev+=hard.setups.apply(lambda x: min(len(x),3))*12
+    ev+=(hard.stop_dist_pct<=hard.adr_pct*0.6)*15+(hard.stop_dist_pct<=hard.adr_pct)*8
+    ev+=(hard.adr_pct>=3.5)*10+(hard.adr_pct>=2.5)*5
+    ev+=hard.rs_rating/100*15
+    ev+=hard.group_pct*10
+    ev+=(hard.dollar_vol_m>=100)*5+(hard.beta>=0.9)*5
+    ev-=(hard.vs9ema_pct-6).clip(lower=0)*2
+    hard["ev_score"]=ev.clip(0,100).round(1)
+    hard["setup_label"]=hard.setups.apply(lambda x: "、".join(x) if x else "—")
+    hard=hard.drop(columns=["setups"])
     hard = hard.sort_values("composite", ascending=False)
     out = OUT / "rs_screener_results.csv"
     hard.to_csv(out, index=False)
@@ -290,6 +326,36 @@ def main():
             out_r.append({k:(None if (isinstance(v,float) and (math.isnan(v) or math.isinf(v))) else
                              (round(v,2) if isinstance(v,float) else v)) for k,v in r.items()})
         return out_r
+    # --- Catalyst / news headlines (Yahoo Finance RSS, unverified headlines) ---
+    import urllib.request, xml.etree.ElementTree as ET
+    def headlines(ticker, limit=3):
+        try:
+            url=f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=US&lang=en-US"
+            req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+            root=ET.fromstring(urllib.request.urlopen(req,timeout=12).read())
+            items=[]
+            for it in root.iter("item"):
+                items.append({"title":it.findtext("title",""),"link":it.findtext("link",""),
+                              "date":it.findtext("pubDate","")})
+                if len(items)>=limit: break
+            return items
+        except Exception:
+            return []
+    news=[]
+    top_groups=g.head(8)
+    for _,gr in top_groups.iterrows():
+        leaders=[x for x in str(gr.leaders).split(",") if x][:2]
+        entry={"industry":gr.industry,"group_rank":int(gr.group_rank),
+               "rank_change_20d":int(gr.rank_change_20d),"leaders":leaders,"items":[]}
+        for t in leaders:
+            for h in headlines(t,2): entry["items"].append({**h,"ticker":t})
+        news.append(entry)
+    setup_top=hard[hard.setup_label!="—"].nlargest(12,"ev_score")
+    stock_news=[]
+    for t in setup_top.ticker:
+        items=headlines(t,2)
+        if items: stock_news.append({"ticker":t,"items":items})
+    print(f"News: {len(news)} groups, {len(stock_news)} setup stocks with headlines")
     payload={
       "dataDate": regime(data["SPY"],"SPY")["date"],
       "regime":[regime(data[b],b) for b in BENCH],
@@ -300,6 +366,7 @@ def main():
       "stocks":clean(hard.to_dict("records")),
       "groups":clean(g.to_dict("records")),
       "etfs":clean(etf.to_dict("records")),
+      "news":news,"stockNews":stock_news,
     }
     (OUT/"data.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
     print(f"\nSaved {out} and data.json")
