@@ -58,7 +58,7 @@ td.l,th.l{text-align:left}
 <div style="background:var(--card);color:var(--txt);max-width:760px;margin:6vh auto;border-radius:14px;padding:16px;max-height:84vh;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><b id="popTitle"></b><button onclick="document.getElementById('popup').style.display='none'">關閉</button></div>
 <div class="tablebox" style="margin-top:10px"><table id="popTbl"></table></div></div></div>
-<p class="note">方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。每日美股收市後由 GitHub Actions 自動更新。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，未經 backtest 驗證，唔代表真實期望值。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
+<p class="note">方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，未經 backtest 驗證，唔代表真實期望值。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
 </div>
 <script>
 let D=null,tab='stocks',sortKey='composite',sortDir=-1,indSel=new Set();
@@ -83,7 +83,7 @@ function showGroup(ind){
 }
 function render(){
  const b=D.breadth,spy=D.regime[0],qqq=D.regime[1];
- document.getElementById('meta').textContent=`數據日期 ${D.dataDate} 美股收市｜掃描 ${b.scanned} 隻｜過硬過濾 ${b.pass} 隻｜A-ready ${b.aReady} 隻`;
+ document.getElementById('meta').textContent=`數據日期 ${D.dataDate}｜更新 ${D.generatedAt||''}｜掃描 ${b.scanned} 隻｜過硬過濾 ${b.pass} 隻｜A-ready ${b.aReady} 隻`;
  document.getElementById('cards').innerHTML=`
   <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>SPY 相對 200 日線</span></div>
   <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>QQQ 相對 200 日線</span></div>

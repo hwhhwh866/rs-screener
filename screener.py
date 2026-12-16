@@ -402,7 +402,9 @@ def main():
                                      "name":r.get("name",""),"eps_forecast":r.get("epsForecast","")})
         except Exception: pass
     print(f"Market news: {len(market_news)} feeds, {len(econ)} econ events, {len(earnings)} big earnings")
+    import datetime as _d2
     payload={
+      "generatedAt": _d2.datetime.now(_d2.timezone(_d2.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT"),
       "dataDate": regime(data["SPY"],"SPY")["date"],
       "regime":[regime(data[b],b) for b in BENCH],
       "breadth":{"scanned":int(len(df)),"above50":round(float((df.vs50_pct>0).mean()*100)),
