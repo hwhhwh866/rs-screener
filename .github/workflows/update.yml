@@ -1,6 +1,7 @@
 name: Daily screener update
 on:
   schedule:
+    - cron: "*/15 13-21 * * 1-5"
     - cron: "30 23 * * 1-5"
   workflow_dispatch:
 permissions:
