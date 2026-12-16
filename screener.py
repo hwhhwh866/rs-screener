@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""
+Relative-strength screener for weak markets (J Law style, mechanised).
+
+Idea: when the index is weak, find stocks that refuse to fall with it —
+above a rising 200-day MA, RS line (price / SPY) near or at new highs,
+higher highs / higher lows while the index makes lower lows, shallow
+drawdown vs the index, quiet pullback volume, and not extended.
+
+Universe: all US-listed stocks (Nasdaq screener API), prefiltered market cap > $2B, price >= $10.
+Data: Yahoo Finance daily bars (2y), cached under cache_rs/.
+Output: rs_screener_results.csv + printed top list and market regime.
+
+Educational screening tool only, not financial advice. Yahoo data is not
+independently audited. A high score means "worth chart review", not "buy".
+"""
+import io, json, math, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+OUT = Path(__file__).resolve().parent
+CACHE = OUT / "cache_rs"
+CACHE.mkdir(exist_ok=True)
+
+EXTRA = ["APP","HOOD","COIN","MSTR","SMCI","SOFI","RKLB","IONQ","ASTS","NBIS",
+         "CRWV","HIMS","DUOL","CELH","ELF","TOST","RDDT","ARM","MRVL","ANET"]
+BENCH = ["SPY", "QQQ"]
+SECTOR_ETFS = {"XLK":"Technology","XLE":"Energy","XLF":"Financials","XLV":"Health Care",
+ "XLI":"Industrials","XLY":"Cons Discretionary","XLP":"Cons Staples","XLU":"Utilities",
+ "XLB":"Materials","XLRE":"Real Estate","XLC":"Communication","SMH":"Semiconductors",
+ "XBI":"Biotech","IGV":"Software","ITA":"Aerospace/Defense","XME":"Metals/Mining",
+ "KRE":"Regional Banks","XRT":"Retail","IBB":"Biotech (large)","TAN":"Solar"}
+
+
+def universe():
+    """All US-listed stocks from Nasdaq screener API, prefiltered J Law style:
+    market cap > $2B and price >= $10 (liquidity filter applied later)."""
+    url = "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=25&offset=0&download=true"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = json.load(r)["data"]["rows"]
+    def num(x):
+        try: return float(str(x).replace("$", "").replace(",", ""))
+        except Exception: return 0.0
+    out = {}
+    for r in rows:
+        sym = str(r["symbol"]).strip().replace("/", "-")
+        if not sym or num(r.get("marketCap")) <= 2e9 or num(r.get("lastsale")) < 10:
+            continue
+        if any(k in sym for k in ["^", "."]):
+            continue
+        out[sym] = {"name": str(r.get("name", sym)), "sector": str(r.get("sector") or "Unknown"),
+                    "industry": str(r.get("industry") or "Unknown")}
+    for s_ in EXTRA:
+        out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth"})
+    print(f"Nasdaq listed {len(rows)} -> prefiltered (mcap>$2B, price>=$10) {len(out)}")
+    return out
+
+
+def fetch(ticker):
+    f = CACHE / f"{ticker}.csv"
+    if f.exists() and time.time() - f.stat().st_mtime < 12 * 3600:
+        try:
+            return ticker, pd.read_csv(f, parse_dates=["date"]).set_index("date")
+        except Exception:
+            pass
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=2y&interval=1d&events=div,splits"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.load(r)
+    res = data["chart"]["result"][0]
+    ts, q = res["timestamp"], res["indicators"]["quote"][0]
+    adj = res["indicators"].get("adjclose", [{}])[0].get("adjclose")
+    df = pd.DataFrame({
+        "date": pd.to_datetime(ts, unit="s", utc=True).tz_convert("America/New_York").normalize().tz_localize(None),
+        "open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"],
+        "volume": q["volume"], "adjclose": adj if adj else q["close"],
+    }).dropna(subset=["open", "high", "low", "close"])
+    factor = df["adjclose"] / df["close"]
+    for c in ["open", "high", "low", "close"]:
+        df[c] = df[c] * factor
+    df = df.drop(columns=["adjclose"]).drop_duplicates("date").set_index("date").sort_index()
+    df.to_csv(f)
+    return ticker, df
+
+
+def regime(df, name):
+    c = df["close"]
+    sma50, sma200 = c.rolling(50).mean(), c.rolling(200).mean()
+    hi20, lo20 = df["high"].rolling(20).max(), df["low"].rolling(20).min()
+    lower_low = bool(lo20.iloc[-1] < lo20.shift(20).iloc[-1])
+    return {
+        "name": name, "close": float(c.iloc[-1]),
+        "vs50_pct": float(c.iloc[-1] / sma50.iloc[-1] - 1) * 100,
+        "vs200_pct": float(c.iloc[-1] / sma200.iloc[-1] - 1) * 100,
+        "drawdown_52w_pct": float(c.iloc[-1] / c.rolling(252).max().iloc[-1] - 1) * 100,
+        "ret21_pct": float(c.iloc[-1] / c.iloc[-22] - 1) * 100,
+        "ret63_pct": float(c.iloc[-1] / c.iloc[-64] - 1) * 100,
+        "lower_low_20d": lower_low,
+        "date": str(df.index[-1].date()),
+    }
+
+
+def metrics(ticker, df, spy, qqq, meta):
+    if len(df) < 290:
+        return None
+    j = df.join(spy[["close"]].rename(columns={"close": "spy"}), how="inner")
+    j = j.join(qqq[["close"]].rename(columns={"close": "qqq"}), how="inner")
+    if len(j) < 290:
+        return None
+    c, v = j["close"], j["volume"]
+    sma20, sma50, sma200 = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
+    ema20 = c.ewm(span=20, adjust=False).mean()
+    rs = c / j["spy"]
+    rs_q = c / j["qqq"]
+    dollar_vol_m = (c * v).rolling(20).mean().iloc[-1] / 1e6
+    adr = ((j["high"] / j["low"] - 1).rolling(20).mean().iloc[-1]) * 100
+    # beta vs SPY, 252d daily returns
+    r, rm = c.pct_change().tail(252), j["spy"].pct_change().tail(252)
+    beta = float(np.cov(r.dropna(), rm.loc[r.dropna().index])[0, 1] / np.var(rm.loc[r.dropna().index]))
+    def ret(s, n): return float(s.iloc[-1] / s.iloc[-1 - n] - 1) * 100
+    # IBD-style weighted RS raw score: recent quarter double weight
+    rs_raw = 0.4 * ret(c, 63) + 0.2 * (ret(c, 126) - ret(c, 63)) + 0.2 * (ret(c, 189) - ret(c, 126)) + 0.2 * (ret(c, 252) - ret(c, 189))
+    hi252, lo252 = j["high"].rolling(252).max().iloc[-1], j["low"].rolling(252).min().iloc[-1]
+    rs_hi252 = rs.rolling(252).max().iloc[-1]
+    rs_new_high_10d = bool(rs.tail(10).max() >= rs.rolling(252).max().shift(10).iloc[-1])
+    hi20, lo20 = j["high"].rolling(20).max(), j["low"].rolling(20).min()
+    higher_high = bool(hi20.iloc[-1] > hi20.shift(20).iloc[-1])
+    higher_low = bool(lo20.iloc[-1] > lo20.shift(20).iloc[-1])
+    # volume character: quiet recent pullback + up-day vs down-day volume
+    vol_ratio_5_20 = float(v.tail(5).mean() / v.tail(25).head(20).mean())
+    chg = c.diff().tail(20); vv = v.tail(20)
+    up_vol = vv[chg > 0].mean(); dn_vol = vv[chg < 0].mean()
+    up_dn = float(up_vol / dn_vol) if dn_vol and not math.isnan(dn_vol) else 1.0
+    # tightness: 10-day range vs ADR
+    range10_pct = float(j["high"].tail(10).max() / j["low"].tail(10).min() - 1) * 100
+    rng = (j["high"] - j["low"]).replace(0, np.nan)
+    clv = ((c - j["low"]) - (j["high"] - c)) / rng
+    ad_raw = float((clv.tail(65) * v.tail(65)).sum() / v.tail(65).sum())
+    def ret_at(s_, n, lag): return float(s_.iloc[-1-lag] / s_.iloc[-1-lag-n] - 1) * 100
+    rs_raw_lag20 = (0.4*ret_at(c,63,20) + 0.2*(ret_at(c,126,20)-ret_at(c,63,20))
+                    + 0.2*(ret_at(c,189,20)-ret_at(c,126,20)) + 0.2*(ret_at(c,252,20)-ret_at(c,189,20)))
+    return {
+        "ticker": ticker, "name": meta["name"], "sector": meta["sector"], "industry": meta["industry"],
+        "close": float(c.iloc[-1]),
+        "vs20ema_pct": float(c.iloc[-1] / ema20.iloc[-1] - 1) * 100,
+        "vs50_pct": float(c.iloc[-1] / sma50.iloc[-1] - 1) * 100,
+        "vs200_pct": float(c.iloc[-1] / sma200.iloc[-1] - 1) * 100,
+        "sma200_rising": bool(sma200.iloc[-1] > sma200.iloc[-22]),
+        "sma50_above_200": bool(sma50.iloc[-1] > sma200.iloc[-1]),
+        "ret21": ret(c, 21), "ret63": ret(c, 63), "ret126": ret(c, 126), "ret252": ret(c, 252),
+        "excess21_vs_spy": ret(c, 21) - ret(j["spy"], 21),
+        "excess63_vs_spy": ret(c, 63) - ret(j["spy"], 63),
+        "excess63_vs_qqq": ret(c, 63) - ret(j["qqq"], 63),
+        "rs_raw": rs_raw,
+        "rs_line_vs_high_pct": float(rs.iloc[-1] / rs_hi252 - 1) * 100,
+        "rs_line_63d_pct": ret(rs, 63),
+        "rs_new_high_10d": rs_new_high_10d,
+        "price_vs_52w_high_pct": float(c.iloc[-1] / hi252 - 1) * 100,
+        "higher_high_20d": higher_high, "higher_low_20d": higher_low,
+        "dollar_vol_m": float(dollar_vol_m), "adr_pct": float(adr), "beta": beta,
+        "vol_ratio_5_20": vol_ratio_5_20, "up_down_vol": up_dn,
+        "range10_pct": range10_pct,
+        "pivot20": float(hi20.iloc[-1]),
+        "dist_pivot_pct": float(hi20.iloc[-1] / c.iloc[-1] - 1) * 100,
+        "ad_raw": ad_raw, "rs_raw_lag20": rs_raw_lag20,
+        "excess63_lag20": ret_at(c,63,20) - ret_at(j["spy"],63,20),
+    }
+
+
+def score(df):
+    df["rs_rating"] = (df["rs_raw"].rank(pct=True) * 98 + 1).round(0)
+    s = pd.Series(0.0, index=df.index)
+    s += df["rs_rating"] / 100 * 25                                    # RS rating
+    s += (1 + df["rs_line_vs_high_pct"].clip(-25, 0) / 25) * 12        # RS line near high
+    s += df["rs_new_high_10d"] * 8                                     # RS new high (leading)
+    s += (df["vs200_pct"] > 0) * 6 + df["sma200_rising"] * 4
+    s += (df["vs50_pct"] > 0) * 3 + df["sma50_above_200"] * 2          # trend stack
+    s += df["higher_high_20d"] * 5 + df["higher_low_20d"] * 5
+    s += (1 + df["price_vs_52w_high_pct"].clip(-40, 0) / 40) * 5       # shallow drawdown
+    s += (df["vol_ratio_5_20"] < 0.85) * 5 + (df["up_down_vol"] > 1.1) * 5
+    s += (df["dist_pivot_pct"].between(0, 6)) * 5                      # near pivot, not chasing
+    s += (df["range10_pct"] < df["adr_pct"] * 3) * 5                   # tight base
+    s += (df["dollar_vol_m"] >= 50) * 2 + (df["adr_pct"] >= 2) * 1.5 + (df["beta"] >= 0.9) * 1.5
+    s -= (df["vs50_pct"] - 15).clip(lower=0) * 0.6                     # extension penalty
+    s -= (df["vs20ema_pct"] - 8).clip(lower=0) * 0.8
+    df["score"] = s.round(1)
+    return df
+
+
+def main():
+    uni = universe()
+    tickers = BENCH + list(SECTOR_ETFS) + sorted(uni)
+    data, failed = {}, []
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(fetch, t): t for t in tickers}
+        for fut in as_completed(futs):
+            try:
+                t, df = fut.result(); data[t] = df
+            except Exception:
+                failed.append(futs[fut])
+    spy, qqq = data["SPY"], data["QQQ"]
+    print("=== Market regime ===")
+    for b in BENCH:
+        r = regime(data[b], b)
+        print(f"{b} {r['date']} close {r['close']:.2f} | vs50 {r['vs50_pct']:+.1f}% vs200 {r['vs200_pct']:+.1f}% "
+              f"| 52w drawdown {r['drawdown_52w_pct']:.1f}% | 21d {r['ret21_pct']:+.1f}% 63d {r['ret63_pct']:+.1f}% "
+              f"| 20d lower-low: {r['lower_low_20d']}")
+    rows = []
+    for t, meta in uni.items():
+        if t in data:
+            m = metrics(t, data[t], spy, qqq, meta)
+            if m: rows.append(m)
+    df = score(pd.DataFrame(rows))
+    df["ad_rating"] = pd.cut(df["ad_raw"].rank(pct=True), [0,.2,.4,.6,.8,1.01], labels=["E","D","C","B","A"])
+    # --- MarketSurge-style industry group ranking (GICS sub-industry) ---
+    g = df.groupby("industry").agg(
+        n=("ticker","count"), med_rs=("rs_rating","median"),
+        med_excess63=("excess63_vs_spy","median"),
+        pct_above200=("vs200_pct", lambda x: (x>0).mean()*100),
+        pct_above50=("vs50_pct", lambda x: (x>0).mean()*100),
+        med_rs_raw=("rs_raw","median"), med_rs_raw_lag=("rs_raw_lag20","median"),
+        med_excess63_lag=("excess63_lag20","median"),
+        leaders=("ticker", lambda x: ",".join(df.loc[x.index].nlargest(3,"score")["ticker"])),
+    ).reset_index()
+    g = g[g.n >= 3].copy()
+    # Group strength = 12m RS (50%) + recent 63d excess vs SPY (50%), MarketSurge-style 6m emphasis
+    g["group_strength"] = g["med_rs_raw"].rank(pct=True)*50 + g["med_excess63"].rank(pct=True)*50
+    g["group_strength_lag"] = g["med_rs_raw_lag"].rank(pct=True)*50 + g["med_excess63_lag"].rank(pct=True)*50
+    g["group_rank"] = g["group_strength"].rank(ascending=False).astype(int)
+    g["group_rank_20d_ago"] = g["group_strength_lag"].rank(ascending=False).astype(int)
+    g["rank_change_20d"] = g["group_rank_20d_ago"] - g["group_rank"]
+    g = g.sort_values("group_rank")
+    g.to_csv(OUT / "industry_group_ranking.csv", index=False)
+    rank_map = dict(zip(g.industry, g.group_rank)); pct_map = dict(zip(g.industry, 1-(g.group_rank-1)/max(len(g)-1,1)))
+    df["group_rank"] = df["industry"].map(rank_map)
+    df["group_pct"] = df["industry"].map(pct_map).fillna(0.5)
+    df["composite"] = (0.85*df["score"] + df["group_pct"]*10 + df["ad_raw"].rank(pct=True)*5).round(1)
+    print(f"\n=== Breadth ({len(df)} stocks) ===")
+    print(f"Above 50DMA {(df.vs50_pct>0).mean()*100:.0f}% | Above 200DMA {(df.vs200_pct>0).mean()*100:.0f}% | "
+          f"RS rating>=80 {(df.rs_rating>=80).sum()} | RS line new high 10d {df.rs_new_high_10d.sum()}")
+    print(f"\n=== Top industry groups (of {len(g)}, min 3 stocks; rank change vs 20d ago) ===")
+    print(g.head(15)[["group_rank","industry","n","med_rs","med_excess63","pct_above200","pct_above50","rank_change_20d","leaders"]]
+          .to_string(index=False, float_format=lambda x: f"{x:.0f}"))
+    print("\n=== Bottom industry groups ===")
+    print(g.tail(5)[["group_rank","industry","n","med_rs","med_excess63","pct_above200","rank_change_20d"]]
+          .to_string(index=False, float_format=lambda x: f"{x:.0f}"))
+    print("\n=== Fastest rising groups (20d) ===")
+    print(g.nlargest(5,"rank_change_20d")[["group_rank","industry","n","med_rs","rank_change_20d","leaders"]]
+          .to_string(index=False, float_format=lambda x: f"{x:.0f}"))
+    # --- Sector / theme ETF ranking ---
+    spy_c = spy["close"]
+    etf_rows = []
+    for t, label in SECTOR_ETFS.items():
+        if t not in data: continue
+        c = data[t]["close"]
+        def rr(n): return float(c.iloc[-1]/c.iloc[-1-n]-1)*100
+        def rs_(n): return float(spy_c.iloc[-1]/spy_c.iloc[-1-n]-1)*100
+        etf_rows.append({"etf":t,"theme":label,"ret21":rr(21),"ret63":rr(63),"ret126":rr(126),
+            "excess63":rr(63)-rs_(63),"excess126":rr(126)-rs_(126),
+            "vs200_pct":float(c.iloc[-1]/c.rolling(200).mean().iloc[-1]-1)*100,
+            "drawdown52w":float(c.iloc[-1]/c.rolling(252).max().iloc[-1]-1)*100})
+    etf = pd.DataFrame(etf_rows).sort_values("excess63", ascending=False)
+    etf.to_csv(OUT / "sector_etf_ranking.csv", index=False)
+    print("\n=== Sector/theme ETFs ranked by 63d excess vs SPY ===")
+    print(etf.to_string(index=False, float_format=lambda x: f"{x:+.1f}"))
+    # Hard filters (J Law Stage 2 style): above rising 200MA, liquid.
+    hard = df[(df.vs200_pct > 0) & df.sma200_rising & (df.dollar_vol_m >= 30) & (df.close >= 10)].copy()
+    hard["tier"] = np.where((hard.vs50_pct > 0) & (hard.rs_rating >= 80), "A-ready", "B-watch")
+    hard = hard.sort_values("composite", ascending=False)
+    out = OUT / "rs_screener_results.csv"
+    hard.to_csv(out, index=False)
+    print(f"\nUniverse {len(uni)} | fetched {len(data)-2-len(SECTOR_ETFS)} | failed {len(failed)} {failed[:10]}")
+    print(f"Pass hard filters (>{'200MA rising, $30m+ dollar vol'}): {len(hard)}  "
+          f"(A-ready {(hard.tier=='A-ready').sum()}, B-watch {(hard.tier=='B-watch').sum()})")
+    cols = ["ticker","industry","group_rank","composite","score","tier","close","rs_rating","ad_rating","rs_line_vs_high_pct","rs_new_high_10d",
+            "excess63_vs_spy","vs50_pct","vs200_pct","price_vs_52w_high_pct","higher_high_20d",
+            "higher_low_20d","vol_ratio_5_20","dist_pivot_pct","adr_pct","beta","dollar_vol_m"]
+    pd.set_option("display.width", 250)
+    print(hard[cols].head(30).to_string(index=False, float_format=lambda x: f"{x:.1f}"))
+    print("\nIndustry counts in top 30 (composite):")
+    print(hard.head(30)["industry"].value_counts().head(8).to_string())
+    # Export website data.json
+    def clean(records):
+        out_r=[]
+        for r in records:
+            out_r.append({k:(None if (isinstance(v,float) and (math.isnan(v) or math.isinf(v))) else
+                             (round(v,2) if isinstance(v,float) else v)) for k,v in r.items()})
+        return out_r
+    payload={
+      "dataDate": regime(data["SPY"],"SPY")["date"],
+      "regime":[regime(data[b],b) for b in BENCH],
+      "breadth":{"scanned":int(len(df)),"above50":round(float((df.vs50_pct>0).mean()*100)),
+                 "above200":round(float((df.vs200_pct>0).mean()*100)),
+                 "rs80":int((df.rs_rating>=80).sum()),"rsNewHigh":int(df.rs_new_high_10d.sum()),
+                 "pass":int(len(hard)),"aReady":int((hard.tier=="A-ready").sum())},
+      "stocks":clean(hard.to_dict("records")),
+      "groups":clean(g.to_dict("records")),
+      "etfs":clean(etf.to_dict("records")),
+    }
+    (OUT/"data.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
+    print(f"\nSaved {out} and data.json")
+
+
+if __name__ == "__main__":
+    main()

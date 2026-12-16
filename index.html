@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相對強度股票篩選器</title>
+<style>
+:root{color-scheme:light dark;--bg:#0f141a;--card:#1a222c;--txt:#e8eef4;--mut:#93a5b5;--acc:#4cc38a;--bad:#e5534b;--line:#2a3644}
+@media(prefers-color-scheme:light){:root{--bg:#f5f7fa;--card:#fff;--txt:#16202a;--mut:#5b6b7a;--line:#dde4ec}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}.sub{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card b{font-size:20px}.card span{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.neg{color:var(--bad)}.pos{color:var(--acc)}
+.tabs{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+button,select,input{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+button.on{background:var(--acc);color:#08130c;border-color:var(--acc);font-weight:700}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{cursor:pointer;color:var(--mut);font-weight:600}td:first-child,th:first-child{text-align:left;font-weight:700}
+td.l,th.l{text-align:left}
+.note{color:var(--mut);font-size:12px;line-height:1.7;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>相對強度股票篩選器</h1>
+<div class="sub" id="meta">載入中…</div>
+<div class="cards" id="cards"></div>
+<div class="tabs">
+<button data-tab="stocks" class="on">個股名單</button>
+<button data-tab="groups">行業組排名</button>
+<button data-tab="etfs">板塊 ETF</button>
+</div>
+<div class="controls" id="controls">
+<input id="q" placeholder="搜尋代號／行業" size="16">
+<select id="tier"><option value="">全部級別</option><option>A-ready</option><option>B-watch</option></select>
+<select id="view"><option value="">全部股票</option><option value="off">進攻型 Beta≥0.9</option><option value="ad">A/D A 或 B</option><option value="near">接近 pivot ≤6%</option></select>
+</div>
+<div class="tablebox"><table id="tbl"></table></div>
+<p class="note">方法：全美上市股票先以市值 &gt; US$20 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。每日美股收市後由 GitHub Actions 自動更新。</p>
+</div>
+<script>
+let D=null,tab='stocks',sortKey='composite',sortDir=-1;
+const fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
+const cls=v=>v>0?'pos':v<0?'neg':'';
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()});
+function render(){
+ const b=D.breadth,spy=D.regime[0],qqq=D.regime[1];
+ document.getElementById('meta').textContent=`數據日期 ${D.dataDate} 美股收市｜掃描 ${b.scanned} 隻｜過硬過濾 ${b.pass} 隻｜A-ready ${b.aReady} 隻`;
+ document.getElementById('cards').innerHTML=`
+  <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>SPY 相對 200 日線</span></div>
+  <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>QQQ 相對 200 日線</span></div>
+  <div class="card"><b>${b.above50}%</b><span>股票高於 50 日線</span></div>
+  <div class="card"><b>${b.above200}%</b><span>股票高於 200 日線</span></div>
+  <div class="card"><b>${b.rsNewHigh}</b><span>RS 線 10 日內創新高</span></div>`;
+ document.getElementById('controls').style.display=tab==='stocks'?'flex':'none';
+ if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else renderEtfs();
+}
+function head(cols){return '<tr>'+cols.map(c=>`<th class="${c[2]||''}" onclick="sortBy('${c[0]}')">${c[1]}</th>`).join('')+'</tr>'}
+function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}render()}
+function sorted(rows){return rows.slice().sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (x>y?1:x<y?-1:0)*sortDir})}
+function renderStocks(){
+ const q=document.getElementById('q').value.toUpperCase(),tier=document.getElementById('tier').value,view=document.getElementById('view').value;
+ let rows=D.stocks.filter(s=>(!q||s.ticker.includes(q)||(s.industry||'').toUpperCase().includes(q))&&(!tier||s.tier===tier)
+  &&(view!=='off'||s.beta>=0.9)&&(view!=='ad'||['A','B'].includes(s.ad_rating))&&(view!=='near'||s.dist_pivot_pct<=6));
+ rows=sorted(rows).slice(0,200);
+ document.getElementById('tbl').innerHTML=head([['ticker','代號'],['industry','行業','l'],['group_rank','組排名'],['composite','綜合分'],['tier','級別'],['close','收市'],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy','63日跑贏SPY%'],['vs50_pct','vs50日%'],['vs200_pct','vs200日%'],['dist_pivot_pct','距pivot%'],['adr_pct','ADR%'],['beta','Beta']])
+ +rows.map(s=>`<tr><td>${s.ticker}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td></tr>`).join('');
+}
+function renderGroups(){
+ const rows=sorted(D.groups);
+ document.getElementById('tbl').innerHTML=head([['group_rank','排名'],['industry','行業組','l'],['n','組員'],['med_rs','RS中位'],['med_excess63','63日跑贏%'],['pct_above200','高於200日%'],['pct_above50','高於50日%'],['rank_change_20d','20日排名升跌'],['leaders','領袖','l']])
+ +rows.map(g=>`<tr><td>${g.group_rank}</td><td class="l">${g.industry}</td><td>${g.n}</td><td>${fmt(g.med_rs,0)}</td><td class="${cls(g.med_excess63)}">${fmt(g.med_excess63)}</td><td>${fmt(g.pct_above200,0)}</td><td>${fmt(g.pct_above50,0)}</td><td class="${cls(g.rank_change_20d)}">${g.rank_change_20d>0?'+':''}${g.rank_change_20d}</td><td class="l">${g.leaders}</td></tr>`).join('');
+}
+function renderEtfs(){
+ const rows=sorted(D.etfs);
+ document.getElementById('tbl').innerHTML=head([['etf','ETF'],['theme','板塊','l'],['ret21','21日%'],['ret63','63日%'],['excess63','63日跑贏SPY%'],['excess126','126日跑贏%'],['vs200_pct','vs200日%'],['drawdown52w','52週回撤%']])
+ +rows.map(e=>`<tr><td>${e.etf}</td><td class="l">${e.theme}</td><td class="${cls(e.ret21)}">${fmt(e.ret21)}</td><td class="${cls(e.ret63)}">${fmt(e.ret63)}</td><td class="${cls(e.excess63)}">${fmt(e.excess63)}</td><td class="${cls(e.excess126)}">${fmt(e.excess126)}</td><td class="${cls(e.vs200_pct)}">${fmt(e.vs200_pct)}</td><td class="neg">${fmt(e.drawdown52w)}</td></tr>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sortKey=tab==='stocks'?'composite':tab==='groups'?'group_rank':'excess63';sortDir=tab==='groups'?1:-1;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+['q','tier','view'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+</script>
+</body>
+</html>
