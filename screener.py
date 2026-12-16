@@ -79,7 +79,18 @@ def fetch(ticker):
         "date": pd.to_datetime(ts, unit="s", utc=True).tz_convert("America/New_York").normalize().tz_localize(None),
         "open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"],
         "volume": q["volume"], "adjclose": adj if adj else q["close"],
-    }).dropna(subset=["open", "high", "low", "close"])
+    })
+    # Yahoo sometimes returns latest bar with null OHLC but meta has regular market price
+    meta=res.get("meta",{})
+    if len(df) and pd.isna(df["close"].iloc[-1]) and meta.get("regularMarketPrice"):
+        i=df.index[-1]
+        df.loc[i,"close"]=meta["regularMarketPrice"]
+        df.loc[i,"open"]=df.loc[i,"open"] if not pd.isna(df.loc[i,"open"]) else meta["regularMarketPrice"]
+        df.loc[i,"high"]=meta.get("regularMarketDayHigh") or meta["regularMarketPrice"]
+        df.loc[i,"low"]=meta.get("regularMarketDayLow") or meta["regularMarketPrice"]
+        df.loc[i,"volume"]=meta.get("regularMarketVolume") or 0
+        df.loc[i,"adjclose"]=meta["regularMarketPrice"]
+    df=df.dropna(subset=["open", "high", "low", "close"])
     factor = df["adjclose"] / df["close"]
     for c in ["open", "high", "low", "close"]:
         df[c] = df[c] * factor
