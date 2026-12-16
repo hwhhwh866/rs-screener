@@ -105,9 +105,27 @@ function renderNews(){
  (D.stockNews||[]).forEach(n=>{n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• [${n.ticker}] <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
  document.getElementById('tbl').innerHTML=html;
 }
+let liveTimer=null;
+async function loadLive(){
+ const el=document.getElementById('liveNews');if(!el)return;
+ el.innerHTML='<tr><td class="l">載入即時消息中…</td></tr>';
+ const feeds=[['SPY','S&P 500'],['QQQ','Nasdaq 100'],['^VIX','VIX']];
+ let html='';
+ for(const [t,label] of feeds){
+  try{
+   const u='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US&lang=en-US`);
+   const r=await fetch(u);const d=await r.json();
+   html+=`<tr><td class="l"><b>${label}</b></td></tr>`;
+   (d.items||[]).slice(0,5).forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${String(i.title).replace(/</g,'&lt;')}</a> <span style="color:var(--mut)">${i.pubDate||''}</span></td></tr>`});
+  }catch(e){html+=`<tr><td class="l">${label} 即時消息載入失敗，顯示下面每日更新版本</td></tr>`}
+ }
+ el.innerHTML=html;
+ const ts=document.getElementById('liveTs');if(ts)ts.textContent='最後更新 '+new Date().toLocaleTimeString('zh-HK');
+}
 function renderMarket(){
  const esc=t=>String(t||'').replace(/</g,'&lt;');
- let html='<tr><th class="l">未來幾日美國重大經濟數據（Nasdaq 日曆，時間為 GMT，香港時間 +8）</th></tr>';
+ let html='<tr><th class="l">即時突發消息 <span id="liveTs" style="font-weight:400"></span> <button onclick="loadLive()" style="padding:2px 10px">重新整理</button></th></tr><tbody id="liveNews"></tbody>';
+ html+='<tr><th class="l">未來幾日美國重大經濟數據（Nasdaq 日曆，時間為 GMT，香港時間 +8）</th></tr>';
  (D.econ||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date} ${esc(e.time_gmt)} GMT｜<b>${esc(e.event)}</b>${e.actual?'｜實際 '+esc(e.actual):''}${e.consensus?'｜預期 '+esc(e.consensus):''}${e.previous?'｜前值 '+esc(e.previous):''}</td></tr>`});
  if(!(D.econ||[]).length)html+='<tr><td class="l">未來幾日無重大美國數據（或日曆未更新）</td></tr>';
  html+='<tr><th class="l">大型股業績公布（市值 &gt;US$500億）</th></tr>';
@@ -115,7 +133,7 @@ function renderMarket(){
  html+='<tr><th class="l">指數／商品最新消息（Yahoo Finance 標題，未經核實）</th></tr>';
  (D.marketNews||[]).forEach(n=>{html+=`<tr><td class="l"><b>${esc(n.label)}</b></td></tr>`;
   n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
- document.getElementById('tbl').innerHTML=html;
+ document.getElementById('tbl').innerHTML=html;loadLive();clearInterval(liveTimer);liveTimer=setInterval(()=>{if(tab==='market')loadLive()},300000);
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sortKey=tab==='stocks'?'composite':tab==='groups'?'group_rank':tab==='setups'?'ev_score':'excess63';sortDir=tab==='groups'?1:-1;function renderSetups(){
  const uni=document.getElementById('uni').value;const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
@@ -133,7 +151,7 @@ function renderNews(){
  });
  html+='<tr><th class="l">Setup 高EV 個股消息</th></tr>';
  (D.stockNews||[]).forEach(n=>{n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• [${n.ticker}] <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
- document.getElementById('tbl').innerHTML=html;
+ document.getElementById('tbl').innerHTML=html;loadLive();clearInterval(liveTimer);liveTimer=setInterval(()=>{if(tab==='market')loadLive()},300000);
 }
 document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
 ['q','tier','view','uni'].forEach(id=>document.getElementById(id).addEventListener('input',render));
