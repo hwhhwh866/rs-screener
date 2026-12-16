@@ -37,6 +37,7 @@ td.l,th.l{text-align:left}
 <button data-tab="etfs">板塊 ETF</button>
 <button data-tab="setups">Setup 高EV</button>
 <button data-tab="news">強勢板塊消息</button>
+<button data-tab="market">市場重大消息</button>
 </div>
 <div class="controls" id="controls">
 <input id="q" placeholder="搜尋代號／行業" size="16">
@@ -62,7 +63,7 @@ function render(){
   <div class="card"><b>${b.above200}%</b><span>股票高於 200 日線</span></div>
   <div class="card"><b>${b.rsNewHigh}</b><span>RS 線 10 日內創新高</span></div>`;
  document.getElementById('controls').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
- if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else renderEtfs();
+ if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else if(tab==='market')renderMarket();else renderEtfs();
 }
 function head(cols){return '<tr>'+cols.map(c=>`<th class="${c[2]||''}" onclick="sortBy('${c[0]}')">${c[1]}</th>`).join('')+'</tr>'}
 function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}render()}
@@ -102,6 +103,18 @@ function renderNews(){
  });
  html+='<tr><th class="l">Setup 高EV 個股消息</th></tr>';
  (D.stockNews||[]).forEach(n=>{n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• [${n.ticker}] <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
+ document.getElementById('tbl').innerHTML=html;
+}
+function renderMarket(){
+ const esc=t=>String(t||'').replace(/</g,'&lt;');
+ let html='<tr><th class="l">未來幾日美國重大經濟數據（Nasdaq 日曆，時間為 GMT，香港時間 +8）</th></tr>';
+ (D.econ||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date} ${esc(e.time_gmt)} GMT｜<b>${esc(e.event)}</b>${e.actual?'｜實際 '+esc(e.actual):''}${e.consensus?'｜預期 '+esc(e.consensus):''}${e.previous?'｜前值 '+esc(e.previous):''}</td></tr>`});
+ if(!(D.econ||[]).length)html+='<tr><td class="l">未來幾日無重大美國數據（或日曆未更新）</td></tr>';
+ html+='<tr><th class="l">大型股業績公布（市值 &gt;US$500億）</th></tr>';
+ (D.earnings||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date}｜<b>${esc(e.symbol)}</b> ${esc(e.name)}｜EPS 預期 ${esc(e.eps_forecast)}</td></tr>`});
+ html+='<tr><th class="l">指數／商品最新消息（Yahoo Finance 標題，未經核實）</th></tr>';
+ (D.marketNews||[]).forEach(n=>{html+=`<tr><td class="l"><b>${esc(n.label)}</b></td></tr>`;
+  n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
  document.getElementById('tbl').innerHTML=html;
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sortKey=tab==='stocks'?'composite':tab==='groups'?'group_rank':tab==='setups'?'ev_score':'excess63';sortDir=tab==='groups'?1:-1;function renderSetups(){

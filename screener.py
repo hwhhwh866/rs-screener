@@ -357,6 +357,40 @@ def main():
         items=headlines(t,2)
         if items: stock_news.append({"ticker":t,"items":items})
     print(f"News: {len(news)} groups, {len(stock_news)} setup stocks with headlines")
+    # --- Market-moving news: index headlines + US econ calendar + big earnings ---
+    market_news=[]
+    for t,label in [("SPY","S&P 500"),("QQQ","Nasdaq 100"),("^VIX","VIX 波動率"),("CL=F","原油"),("GC=F","黃金")]:
+        items=headlines(t,4)
+        if items: market_news.append({"label":label,"ticker":t,"items":items})
+    import datetime as _dt
+    econ=[]; earnings=[]
+    major_kw=["CPI","PPI","Nonfarm","Payroll","Unemployment","FOMC","Federal Reserve","Interest Rate","GDP","Retail Sales","PCE","ISM","Consumer Confidence","Jobless","Powell"]
+    today=_dt.date.today()
+    for offset in range(0,4):
+        day=today+_dt.timedelta(days=offset)
+        try:
+            req=urllib.request.Request(f"https://api.nasdaq.com/api/calendar/economicevents?date={day}",
+                headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+            rows=(json.load(urllib.request.urlopen(req,timeout=20)).get("data") or {}).get("rows") or []
+            for r in rows:
+                if r.get("country")=="United States" and any(k.lower() in str(r.get("eventName","")).lower() for k in major_kw):
+                    econ.append({"date":str(day),"time_gmt":r.get("gmt",""),"event":r.get("eventName",""),
+                                 "actual":str(r.get("actual","")).replace("&nbsp;","").strip(),"consensus":str(r.get("consensus","")).strip(),
+                                 "previous":str(r.get("previous","")).replace("&nbsp;","").strip()})
+        except Exception: pass
+        try:
+            req=urllib.request.Request(f"https://api.nasdaq.com/api/calendar/earnings?date={day}",
+                headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+            rows=(json.load(urllib.request.urlopen(req,timeout=20)).get("data") or {}).get("rows") or []
+            def _mc(x):
+                try: return float(str(x).replace("$","").replace(",",""))
+                except Exception: return 0
+            for r in sorted(rows,key=lambda x:-_mc(x.get("marketCap")))[:5]:
+                if _mc(r.get("marketCap"))>5e10:
+                    earnings.append({"date":str(day),"time":r.get("time",""),"symbol":r.get("symbol",""),
+                                     "name":r.get("name",""),"eps_forecast":r.get("epsForecast","")})
+        except Exception: pass
+    print(f"Market news: {len(market_news)} feeds, {len(econ)} econ events, {len(earnings)} big earnings")
     payload={
       "dataDate": regime(data["SPY"],"SPY")["date"],
       "regime":[regime(data[b],b) for b in BENCH],
@@ -367,7 +401,7 @@ def main():
       "stocks":clean(hard.to_dict("records")),
       "groups":clean(g.to_dict("records")),
       "etfs":clean(etf.to_dict("records")),
-      "news":news,"stockNews":stock_news,
+      "news":news,"stockNews":stock_news,"marketNews":market_news,"econ":econ,"earnings":earnings,
     }
     (OUT/"data.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
     print(f"\nSaved {out} and data.json")
