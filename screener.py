@@ -39,9 +39,16 @@ def universe():
     """All US-listed stocks from Nasdaq screener API, prefiltered J Law style:
     market cap > $2B and price >= $10 (liquidity filter applied later)."""
     url = "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=25&offset=0&download=true"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        rows = json.load(r)["data"]["rows"]
+    rows = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.load(r)["data"]["rows"]
+            break
+        except Exception:
+            if attempt == 3: raise
+            time.sleep(5 * (attempt + 1))
     def num(x):
         try: return float(str(x).replace("$", "").replace(",", ""))
         except Exception: return 0.0
