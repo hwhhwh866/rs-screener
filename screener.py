@@ -47,7 +47,12 @@ def universe():
                 rows = json.load(r)["data"]["rows"]
             break
         except Exception:
-            if attempt == 3: raise
+            if attempt == 3:
+                cache_f = OUT / "universe_cache.json"
+                if cache_f.exists():
+                    print("Nasdaq API unreachable, using cached universe")
+                    return json.loads(cache_f.read_text(encoding="utf-8"))
+                raise
             time.sleep(5 * (attempt + 1))
     def num(x):
         try: return float(str(x).replace("$", "").replace(",", ""))
@@ -65,6 +70,7 @@ def universe():
     for s_ in EXTRA:
         out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth", "mktcap_b": 0})
     print(f"Nasdaq listed {len(rows)} -> prefiltered (mcap>$300M, price>=$10) {len(out)}")
+    (OUT / "universe_cache.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 
 
