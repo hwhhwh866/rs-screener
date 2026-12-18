@@ -31,6 +31,7 @@ td.l,th.l{text-align:left}
 <h1>RS.Screener</h1>
 <div class="sub" id="meta">載入中…</div>
 <div class="cards" id="cards"></div>
+<div id="msig" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:6px"></div>
 <div class="tabs">
 <button data-tab="stocks" class="on">個股名單</button>
 <button data-tab="groups">行業組排名</button>
@@ -90,6 +91,13 @@ function render(){
   <div class="card"><b>${b.above50}%</b><span>股票高於 50 日線</span></div>
   <div class="card"><b>${b.above200}%</b><span>股票高於 200 日線</span></div>
   <div class="card"><b>${b.rsNewHigh}</b><span>RS 線 10 日內創新高</span></div>`;
+ const ms=D.marketSignal;
+ if(ms){const bar=(v,c)=>`<div style="background:var(--line);border-radius:6px;height:14px;flex:1"><div style="width:${v}%;height:14px;border-radius:6px;background:${c}"></div></div>`;
+  document.getElementById('msig').innerHTML=`<b>股市見底／見頂概率</b> <span style="color:var(--mut);font-size:12px">啟發式模型，未經 backtest，唔係預測保證</span>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span style="width:86px">見底 ${ms.bottomProb}%</span>${bar(ms.bottomProb,'var(--acc)')}</div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:86px">見頂 ${ms.topProb}%</span>${bar(ms.topProb,'var(--bad)')}</div>
+  <div style="margin-top:8px;font-size:13px">QQQ 綠燈：<b class="${ms.greenLight?'pos':'neg'}">${ms.greenLight?'已著':'未著'}</b>${ms.vix?'｜VIX '+ms.vix:''}｜SPY 20日低位 ${ms.spyLow20}</div>
+  <div style="margin-top:6px;font-size:13px;color:var(--mut)">${ms.signals.map(x=>`<span class="${x.side==='bottom'?'pos':'neg'}">${x.side==='bottom'?'▲':'▼'} ${x.label}</span>`).join('　')}</div>`;}
  document.getElementById('controls').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
  if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else if(tab==='market')renderMarket();else renderEtfs();
 }

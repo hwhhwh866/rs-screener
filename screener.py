@@ -216,7 +216,7 @@ def score(df):
 
 def main():
     uni = universe()
-    tickers = BENCH + list(SECTOR_ETFS) + sorted(uni)
+    tickers = BENCH + ["^VIX"] + list(SECTOR_ETFS) + sorted(uni)
     data, failed = {}, []
     with ThreadPoolExecutor(max_workers=12) as ex:
         futs = {ex.submit(fetch, t): t for t in tickers}
@@ -402,6 +402,50 @@ def main():
                                      "name":r.get("name",""),"eps_forecast":r.get("epsForecast","")})
         except Exception: pass
     print(f"Market news: {len(market_news)} feeds, {len(econ)} econ events, {len(earnings)} big earnings")
+    # --- Market top/bottom probability model (heuristic, not backtested) ---
+    def ma_sig(df_):
+        c=df_["close"]
+        return {"close":float(c.iloc[-1]),"sma10":float(c.rolling(10).mean().iloc[-1]),
+                "sma20":float(c.rolling(20).mean().iloc[-1]),"sma50":float(c.rolling(50).mean().iloc[-1]),
+                "sma200":float(c.rolling(200).mean().iloc[-1]),
+                "sma10_prev":float(c.rolling(10).mean().iloc[-6]),"sma20_prev":float(c.rolling(20).mean().iloc[-6]),
+                "hi52":float(c.rolling(252).max().iloc[-1]),"lo20":float(df_["low"].tail(20).min()),
+                "ret5":float(c.iloc[-1]/c.iloc[-6]-1)*100,"ret20":float(c.iloc[-1]/c.iloc[-21]-1)*100}
+    spy_s,qqq_s=ma_sig(spy),ma_sig(qqq)
+    vix=float(data["^VIX"]["close"].iloc[-1]) if "^VIX" in data else None
+    breadth50=float((df.vs50_pct>0).mean()*100); breadth200=float((df.vs200_pct>0).mean()*100)
+    green = qqq_s["sma10"]>qqq_s["sma20"] and qqq_s["sma10"]>qqq_s["sma10_prev"] and qqq_s["sma20"]>=qqq_s["sma20_prev"] and qqq_s["close"]>qqq_s["sma10"]
+    signals=[]; bottom=20.0; top=20.0
+    def sig(label,side,pts):
+        nonlocal bottom,top
+        signals.append({"label":label,"side":side,"pts":pts})
+        if side=="bottom": bottom+=pts
+        else: top+=pts
+    dd_spy=(spy_s["close"]/spy_s["hi52"]-1)*100
+    if dd_spy<-15: sig(f"SPY 距52週高 {dd_spy:.1f}%（深度回撤）","bottom",15)
+    elif dd_spy<-8: sig(f"SPY 距52週高 {dd_spy:.1f}%（修正級別）","bottom",8)
+    if dd_spy>-2: sig("SPY 接近52週高位","top",12)
+    if spy_s["close"]>spy_s["sma20"]: sig("SPY 收復 SMA20","bottom",10)
+    else: sig("SPY 低於 SMA20（趨勢未修復）","top",8)
+    if spy_s["close"]>spy_s["sma50"]: sig("SPY 高於 SMA50","bottom",8)
+    if spy_s["close"]<spy_s["sma200"]: sig("SPY 低於 SMA200（熊市區間）","top",12)
+    if green: sig("QQQ 綠燈（10DMA>20DMA、兩者上升、收市高於10DMA）","bottom",20)
+    elif qqq_s["close"]>qqq_s["sma20"]: sig("QQQ 收復 SMA20 但未綠燈","bottom",6)
+    else: sig("QQQ 低於 SMA20","top",8)
+    if vix is not None:
+        if vix>=30: sig(f"VIX {vix:.1f}（恐慌，歷史上近底）","bottom",12)
+        elif vix>=25: sig(f"VIX {vix:.1f}（偏高）","bottom",6)
+        elif vix<15: sig(f"VIX {vix:.1f}（自滿）","top",10)
+    if breadth50<25: sig(f"只有 {breadth50:.0f}% 股票高於50日線（超賣）","bottom",10)
+    elif breadth50>75: sig(f"{breadth50:.0f}% 股票高於50日線（過熱）","top",10)
+    if spy_s["ret5"]>4: sig(f"SPY 5日升 {spy_s['ret5']:.1f}%（急彈）","bottom",6)
+    if spy_s["ret20"]<-8: sig(f"SPY 20日跌 {spy_s['ret20']:.1f}%（急跌）","bottom",6)
+    if int((df.rs_new_high_10d).sum())>300: sig("RS線創新高股票眾多（領袖先行）","bottom",6)
+    bottom_prob=int(max(5,min(90,round(bottom)))); top_prob=int(max(5,min(90,round(top))))
+    market_signal={"bottomProb":bottom_prob,"topProb":top_prob,"greenLight":bool(green),
+                   "vix":round(vix,1) if vix else None,"signals":signals,
+                   "spyLow20":round(spy_s["lo20"],2)}
+    print(f"Market signal: bottom {bottom_prob}% top {top_prob}% green={green} VIX={vix}")
     import datetime as _d2
     payload={
       "generatedAt": _d2.datetime.now(_d2.timezone(_d2.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT"),
@@ -414,7 +458,7 @@ def main():
       "stocks":clean(hard.to_dict("records")),
       "groups":clean(g.to_dict("records")),
       "etfs":clean(etf.to_dict("records")),
-      "news":news,"stockNews":stock_news,"marketNews":market_news,"econ":econ,"earnings":earnings,
+      "marketSignal":market_signal,"news":news,"stockNews":stock_news,"marketNews":market_news,"econ":econ,"earnings":earnings,
     }
     (OUT/"data.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
     print(f"\nSaved {out} and data.json")
