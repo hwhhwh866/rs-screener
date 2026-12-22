@@ -27,7 +27,8 @@ td.l,th.l{text-align:left}
 tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.08)}
 #chartModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
 .chartbox{background:var(--card);color:var(--txt);max-width:980px;margin:3vh auto;border-radius:14px;padding:14px;max-height:94vh;overflow:auto}
-@media(max-width:700px){.chartbox{margin:0;border-radius:0;max-height:100vh;height:100%}}
+@media(max-width:700px){.chartbox{margin:10px;border-radius:14px;max-height:calc(100vh - 20px)}}
+.charttools{display:flex;gap:6px;align-items:center}.charttools button{padding:6px 10px;font-size:15px;line-height:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}
 .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px}
 </style>
@@ -67,11 +68,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.08
 <div class="tablebox" style="margin-top:10px"><table id="popTbl"></table></div></div></div>
 <div id="chartModal" onclick="if(event.target===this)closeChart()">
 <div class="chartbox">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="chartTitle"></b><button onclick="closeChart()">關閉</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b id="chartTitle"></b><span class="charttools"><button onclick="zoomChart(1/1.4)" title="縮小">－</button><button onclick="zoomChart(1.4)" title="放大">＋</button><button onclick="resetChartZoom()" title="還原全圖">重置</button><button onclick="closeChart()">關閉</button></span></div>
 <div id="chartInfo" style="color:var(--mut);font-size:13px;margin-top:4px"></div>
 <div class="legend" id="chartLegend"></div>
-<canvas id="chartCanvas" style="width:100%;display:block;touch-action:pan-y"></canvas>
-<div style="color:var(--mut);font-size:12px;margin-top:6px">日線圖（hollow candles：升日空心綠邊、跌日實心紅）｜EMA 9／21／50／150｜下圖成交量＋50日平均成交量線｜撳／掃圖表睇每日 OHLCV</div>
+<canvas id="chartCanvas" style="width:100%;display:block;touch-action:none;cursor:grab"></canvas>
+<div style="color:var(--mut);font-size:12px;margin-top:6px">撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線</div>
 </div></div>
 <p class="note">撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；評分權重未經 backtest，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，未經 backtest 驗證，唔代表真實期望值。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
 </div>
@@ -225,7 +226,7 @@ function showChart(ticker){
  const dates=D.charts.dates,bars=ch.c.length;
  const emas=EMA_DEFS.map(([span],i)=>buildEma(ch.c,ch.e?ch.e[i]:null,span));
  const vma=volMa50(ch.v||[],bars);
- chartState={ticker,dates,ch,emas,vma,hover:bars-1};
+ chartState={ticker,dates,ch,emas,vma,hover:bars-1,viewStart:0,viewCount:bars};
  const last=bars-1;
  legend.innerHTML=EMA_DEFS.map(([span,color],i)=>`<span><i style="background:${color}"></i>EMA${span} <b>${emas[i][last]==null?'—':emas[i][last].toFixed(2)}</b></span>`).join('')
   +`<span><i style="background:#93a5b5"></i>成交量50MA <b>${vma[last]==null?'—':fmtVol(vma[last])}</b></span>`;
@@ -238,7 +239,13 @@ function fmtVol(vk){ // input in thousands
 function closeChart(){document.getElementById('chartModal').style.display='none';chartState=null}
 function drawChart(){
  if(!chartState)return;
- const {dates,ch,emas,vma,hover}=chartState;
+ const {dates,ch,emas,vma}=chartState;
+ const barsAll=ch.c.length;
+ chartState.viewCount=Math.max(30,Math.min(barsAll,chartState.viewCount||barsAll));
+ chartState.viewStart=Math.max(0,Math.min(barsAll-chartState.viewCount,chartState.viewStart||0));
+ const start=chartState.viewStart,count=chartState.viewCount,end=start+count;
+ chartState.hover=Math.max(start,Math.min(end-1,chartState.hover==null?end-1:chartState.hover));
+ const hover=chartState.hover;
  const cv=document.getElementById('chartCanvas');
  const cssW=cv.parentElement.clientWidth-28;
  const cssH=Math.max(380,Math.min(620,cssW*0.62));
@@ -250,20 +257,21 @@ function drawChart(){
  const txt=dark?'#93a5b5':'#5b6b7a';
  const padL=6,padR=56,padT=8,volH=cssH*0.18,gap=18,dateH=18;
  const priceH=cssH-padT-volH-gap-dateH;
- const W=cssW-padL-padR,bars=ch.c.length,step=W/bars,bw=Math.max(1,Math.min(7,step*0.65));
+ const W=cssW-padL-padR,step=W/count,bw=Math.max(1,Math.min(14,step*0.65));
+ chartState.geom={padL,padR,W,cssW};
  let hi=-Infinity,lo=Infinity;
- for(let i=0;i<bars;i++){if(ch.h[i]!=null)hi=Math.max(hi,ch.h[i]);if(ch.l[i]!=null)lo=Math.min(lo,ch.l[i])}
- emas.forEach(e=>e.forEach(v=>{if(v!=null){hi=Math.max(hi,v);lo=Math.min(lo,v)}}));
+ for(let i=start;i<end;i++){if(ch.h[i]!=null)hi=Math.max(hi,ch.h[i]);if(ch.l[i]!=null)lo=Math.min(lo,ch.l[i])}
+ emas.forEach(e=>{for(let i=start;i<end;i++){const v=e[i];if(v!=null){hi=Math.max(hi,v);lo=Math.min(lo,v)}}});
  const pad=(hi-lo)*0.05||1;hi+=pad;lo-=pad;
  const y=v=>padT+(hi-v)/(hi-lo)*priceH;
- const x=i=>padL+step*(i+0.5);
+ const x=i=>padL+step*(i-start+0.5);
  ctx.clearRect(0,0,cssW,cssH);
  ctx.font='11px sans-serif';ctx.fillStyle=txt;ctx.strokeStyle=grid;ctx.lineWidth=1;
  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,yy=y(v);
   ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(padL+W,yy);ctx.stroke();
   ctx.fillText(v.toFixed(2),padL+W+4,yy+4);}
  // hollow candles
- for(let i=0;i<bars;i++){
+ for(let i=start;i<end;i++){
   if(ch.c[i]==null||ch.o[i]==null)continue;
   const up=ch.c[i]>=ch.o[i],col=up?'#2ea36b':'#e5534b';
   ctx.strokeStyle=col;ctx.lineWidth=1;
@@ -276,27 +284,27 @@ function drawChart(){
  // EMA lines
  EMA_DEFS.forEach(([span,color],ei)=>{
   ctx.strokeStyle=color;ctx.lineWidth=span===9?1.6:1.3;ctx.beginPath();let started=false;
-  emas[ei].forEach((v,i)=>{if(v==null)return;if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))});
+  for(let i=start;i<end;i++){const v=emas[ei][i];if(v==null)continue;if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))}
   ctx.stroke();
  });
  // volume subplot
  const volTop=padT+priceH+gap;
- const vols=(ch.v||[]).slice(-bars);
- let vmax=0;vols.forEach(v=>{if(v!=null)vmax=Math.max(vmax,v)});vma.forEach(v=>{if(v!=null)vmax=Math.max(vmax,v)});
+ const vols=(ch.v||[]).slice(-barsAll);
+ let vmax=0;for(let i=start;i<end;i++){if(vols[i]!=null)vmax=Math.max(vmax,vols[i]);if(vma[i]!=null)vmax=Math.max(vmax,vma[i])}
  const vy=v=>volTop+volH-(vmax?v/vmax*volH:0);
  ctx.strokeStyle=grid;ctx.beginPath();ctx.moveTo(padL,volTop+volH);ctx.lineTo(padL+W,volTop+volH);ctx.stroke();
  ctx.fillStyle=txt;ctx.fillText(fmtVol(vmax),padL+W+4,volTop+10);
- for(let i=0;i<bars;i++){
+ for(let i=start;i<end;i++){
   if(vols[i]==null||ch.c[i]==null)continue;
   ctx.fillStyle=ch.c[i]>=ch.o[i]?'rgba(46,163,107,.55)':'rgba(229,83,75,.55)';
   ctx.fillRect(x(i)-bw/2,vy(vols[i]),bw,volTop+volH-vy(vols[i]));
  }
  ctx.strokeStyle='#93a5b5';ctx.lineWidth=1.4;ctx.beginPath();let st=false;
- vma.forEach((v,i)=>{if(v==null)return;if(!st){ctx.moveTo(x(i),vy(v));st=true}else ctx.lineTo(x(i),vy(v))});
+ for(let i=start;i<end;i++){const v=vma[i];if(v==null)continue;if(!st){ctx.moveTo(x(i),vy(v));st=true}else ctx.lineTo(x(i),vy(v))}
  ctx.stroke();
  // date labels
  ctx.fillStyle=txt;
- [0,Math.floor(bars/3),Math.floor(bars*2/3),bars-1].forEach(i=>{
+ [start,start+Math.floor(count/3),start+Math.floor(count*2/3),end-1].forEach(i=>{
   if(dates[i])ctx.fillText(dates[i].slice(2),Math.min(x(i)-18,padL+W-44),cssH-4);
  });
  // hover crosshair + info
@@ -307,16 +315,121 @@ function drawChart(){
   document.getElementById('chartInfo').textContent=
    `${dates[hover]||''}｜開 ${fmt(ch.o[hover],2)} 高 ${fmt(ch.h[hover],2)} 低 ${fmt(ch.l[hover],2)} 收 ${fmt(ch.c[hover],2)}`
    +(chg==null?'':`（${chg>=0?'+':''}${chg.toFixed(2)}%）`)
-   +`｜成交量 ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）`;
+   +`｜成交量 ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）｜顯示 ${count} 日`;
  }
 }
-document.getElementById('chartCanvas').addEventListener('pointermove',e=>{
+// ===== Chart zoom / pan: pinch, wheel, drag, buttons, double-tap =====
+function clampChartView(){
  if(!chartState)return;
- const r=e.target.getBoundingClientRect();
- const padL=6,padR=56,W=r.width-padL-padR,bars=chartState.ch.c.length;
- const i=Math.max(0,Math.min(bars-1,Math.floor((e.clientX-r.left-padL)/W*bars)));
- if(i!==chartState.hover){chartState.hover=i;drawChart()}
-});
+ const bars=chartState.ch.c.length;
+ chartState.viewCount=Math.max(30,Math.min(bars,Math.round(chartState.viewCount||bars)));
+ chartState.viewStart=Math.max(0,Math.min(bars-chartState.viewCount,Math.round(chartState.viewStart||0)));
+ chartState.hover=Math.max(chartState.viewStart,Math.min(chartState.viewStart+chartState.viewCount-1,chartState.hover));
+}
+function zoomChart(scale,anchorIdx){
+ if(!chartState)return;
+ const bars=chartState.ch.c.length;
+ const oldCount=chartState.viewCount||bars,oldStart=chartState.viewStart||0;
+ const anchor=anchorIdx==null?oldStart+oldCount-1:Math.max(0,Math.min(bars-1,anchorIdx));
+ const rel=oldCount>1?(anchor-oldStart)/(oldCount-1):1;
+ chartState.viewCount=Math.max(30,Math.min(bars,Math.round(oldCount/scale)));
+ chartState.viewStart=Math.round(anchor-rel*(chartState.viewCount-1));
+ chartState.hover=Math.round(anchor);
+ clampChartView();drawChart();
+}
+function resetChartZoom(){
+ if(!chartState)return;
+ chartState.viewStart=0;chartState.viewCount=chartState.ch.c.length;chartState.hover=chartState.ch.c.length-1;
+ drawChart();
+}
+function chartIndexAt(clientX){
+ const cv=document.getElementById('chartCanvas'),r=cv.getBoundingClientRect();
+ const padL=6,padR=56,W=r.width-padL-padR;
+ const start=chartState.viewStart||0,count=chartState.viewCount||chartState.ch.c.length;
+ return Math.max(start,Math.min(start+count-1,start+Math.floor((clientX-r.left-padL)/W*count)));
+}
+(function(){
+ const cv=document.getElementById('chartCanvas');
+ const pointers=new Map();
+ let drag=null,pinch=null,lastTap=0,lastTapX=0;
+ cv.addEventListener('wheel',e=>{
+  if(!chartState)return;
+  e.preventDefault();
+  zoomChart(Math.exp(-e.deltaY*0.0015),chartIndexAt(e.clientX));
+ },{passive:false});
+ cv.addEventListener('dblclick',e=>{
+  if(!chartState)return;
+  e.preventDefault();
+  if((chartState.viewCount||160)>60)zoomChart((chartState.viewCount||160)/60,chartIndexAt(e.clientX));
+  else resetChartZoom();
+ });
+ cv.addEventListener('pointerdown',e=>{
+  if(!chartState)return;
+  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+   const pts=[...pointers.values()];
+   pinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),count:chartState.viewCount,start:chartState.viewStart,midX:(pts[0].x+pts[1].x)/2};
+   drag=null;
+  }else if(pointers.size===1){
+   drag={x:e.clientX,y:e.clientY,start:chartState.viewStart,count:chartState.viewCount,moved:false,t:Date.now()};
+   chartState.hover=chartIndexAt(e.clientX);drawChart();
+  }
+ });
+ cv.addEventListener('pointermove',e=>{
+  if(!chartState)return;
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size>=2){
+   const pts=[...pointers.values()];
+   const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(pinch.dist>0&&dist>0){
+    const anchor=chartIndexAt(pinch.midX);
+    chartState.viewCount=pinch.count;chartState.viewStart=pinch.start;
+    zoomChart(dist/pinch.dist,anchor);
+   }
+   return;
+  }
+  if(drag&&pointers.has(e.pointerId)){
+   const dx=e.clientX-drag.x;
+   if(Math.abs(dx)>4)drag.moved=true;
+   if(drag.moved){
+    const r=cv.getBoundingClientRect(),W=r.width-62,stepPx=W/drag.count;
+    chartState.viewCount=drag.count;
+    chartState.viewStart=Math.round(drag.start-dx/stepPx);
+    chartState.hover=chartIndexAt(e.clientX);
+    clampChartView();drawChart();
+   }else{
+    const i=chartIndexAt(e.clientX);
+    if(i!==chartState.hover){chartState.hover=i;drawChart()}
+   }
+   return;
+  }
+  if(e.pointerType==='mouse'&&e.buttons===0){
+   const i=chartIndexAt(e.clientX);
+   if(i!==chartState.hover){chartState.hover=i;drawChart()}
+  }
+ });
+ function endPointer(e){
+  const wasDrag=drag&&pointers.size===1;
+  pointers.delete(e.pointerId);
+  if(pointers.size<2)pinch=null;
+  if(wasDrag){
+   const quick=Date.now()-drag.t<350&&!drag.moved;
+   if(quick&&e.type==='pointerup'){
+    const now=Date.now();
+    if(now-lastTap<350&&Math.abs(e.clientX-lastTapX)<40){
+     if((chartState.viewCount||160)>60)zoomChart((chartState.viewCount||160)/60,chartIndexAt(e.clientX));
+     else resetChartZoom();
+     lastTap=0;
+    }else{lastTap=now;lastTapX=e.clientX}
+   }
+   drag=null;
+  }
+  if(pointers.size===0){drag=null;pinch=null}
+ }
+ cv.addEventListener('pointerup',endPointer);
+ cv.addEventListener('pointercancel',endPointer);
+})();
 window.addEventListener('resize',()=>{if(chartState)drawChart()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChart()});
 
