@@ -47,6 +47,12 @@ def universe():
                 rows = json.load(r)["data"]["rows"]
             break
         except Exception:
+            if attempt == 1:
+                # Nasdaq API unreachable: fall back to daily-updated public dataset
+                try:
+                    return universe_fallback()
+                except Exception as e:
+                    print(f"fallback dataset failed: {e}")
             if attempt == 3:
                 cache_f = OUT / "universe_cache.json"
                 if cache_f.exists():
@@ -70,6 +76,31 @@ def universe():
     for s_ in EXTRA:
         out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth", "mktcap_b": 0})
     print(f"Nasdaq listed {len(rows)} -> prefiltered (mcap>$300M, price>=$10) {len(out)}")
+    (OUT / "universe_cache.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def universe_fallback():
+    """Fallback universe: daily-updated public dataset (Yahoo sector/industry taxonomy).
+    Source: https://github.com/lssee003/relative-strength"""
+    import csv as _csv, io as _io
+    url = "https://raw.githubusercontent.com/lssee003/relative-strength/main/output/rs_stocks.csv"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    text = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "ignore")
+    out = {}
+    for r in _csv.DictReader(_io.StringIO(text)):
+        sym = str(r.get("Ticker", "")).strip().replace("/", "-")
+        try:
+            mcap = float(r.get("MarketCap") or 0); price = float(r.get("Price") or 0)
+        except Exception:
+            continue
+        if not sym or mcap <= 3e8 or price < 10 or any(k in sym for k in ["^", "."]):
+            continue
+        out[sym] = {"name": sym, "sector": str(r.get("Sector") or "Unknown"),
+                    "industry": str(r.get("Industry") or "Unknown"), "mktcap_b": mcap/1e9}
+    for s_ in EXTRA:
+        out.setdefault(s_, {"name": s_, "sector": "Extra growth", "industry": "Extra growth", "mktcap_b": 0})
+    print(f"Fallback dataset -> prefiltered (mcap>$300M, price>=$10) {len(out)}")
     (OUT / "universe_cache.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 
@@ -459,6 +490,34 @@ def main():
                    "vix":round(vix,1) if vix else None,"signals":signals,
                    "spyLow20":round(spy_s["lo20"],2)}
     print(f"Market signal: bottom {bottom_prob}% top {top_prob}% green={green} VIX={vix}")
+    # --- Daily chart data for selected stocks (hollow candles + EMA9/21/50/150 + volume) ---
+    # Compact embedding in data.json so existing Actions auto-update refreshes charts too.
+    # Shared trading dates; per ticker OHLC arrays (2dp), volume in thousands,
+    # 50 extra prior volumes so volume 50MA is available from first displayed bar,
+    # and EMA seed values at first displayed bar (computed from full 2y history)
+    # so the page can reconstruct exact EMA lines from closes.
+    CHART_BARS = 160
+    spy_dates = spy.index[-CHART_BARS:]
+    chart_dates = [str(d.date()) for d in spy_dates]
+    chart_series = {}
+    for t in hard.ticker:
+        if t not in data:
+            continue
+        d = data[t].reindex(spy.index)
+        c_full = d["close"]
+        emas = [c_full.ewm(span=n, adjust=False).mean() for n in (9, 21, 50, 150)]
+        tail = d.tail(CHART_BARS)
+        vol_tail = d["volume"].tail(CHART_BARS + 50)
+        def arr(s, nd=2):
+            return [None if pd.isna(x) else round(float(x), nd) for x in s]
+        chart_series[t] = {
+            "o": arr(tail["open"]), "h": arr(tail["high"]),
+            "l": arr(tail["low"]), "c": arr(tail["close"]),
+            "v": [None if pd.isna(x) else int(round(float(x) / 1000)) for x in vol_tail],
+            "e": [round(float(e.iloc[-CHART_BARS]), 2) if not pd.isna(e.iloc[-CHART_BARS]) else None for e in emas],
+        }
+    charts = {"dates": chart_dates, "series": chart_series}
+    print(f"Charts: {len(chart_series)} stocks x {CHART_BARS} bars")
     import datetime as _d2
     payload={
       "generatedAt": _d2.datetime.now(_d2.timezone(_d2.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT"),
@@ -472,6 +531,7 @@ def main():
       "groups":clean(g.to_dict("records")),
       "etfs":clean(etf.to_dict("records")),
       "marketSignal":market_signal,"news":news,"stockNews":stock_news,"marketNews":market_news,"econ":econ,"earnings":earnings,
+      "charts":charts,
     }
     (OUT/"data.json").write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
     print(f"\nSaved {out} and data.json")
