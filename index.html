@@ -243,15 +243,19 @@ function drawChart(){
  const barsAll=ch.c.length;
  chartState.viewCount=Math.max(30,Math.min(barsAll,chartState.viewCount||barsAll));
  chartState.viewStart=Math.max(0,Math.min(barsAll-chartState.viewCount,chartState.viewStart||0));
- const start=chartState.viewStart,count=chartState.viewCount,end=start+count;
- chartState.hover=Math.max(start,Math.min(end-1,chartState.hover==null?end-1:chartState.hover));
+ const startF=chartState.viewStart,count=chartState.viewCount,endF=startF+count;
+ const start=Math.max(0,Math.floor(startF)),end=Math.min(barsAll,Math.ceil(endF));
+ chartState.hover=Math.max(start,Math.min(end-1,chartState.hover==null?end-1:Math.round(chartState.hover)));
  const hover=chartState.hover;
  const cv=document.getElementById('chartCanvas');
  const cssW=cv.parentElement.clientWidth-28;
  const cssH=Math.max(380,Math.min(620,cssW*0.62));
  const dpr=window.devicePixelRatio||1;
- cv.style.height=cssH+'px';cv.width=cssW*dpr;cv.height=cssH*dpr;
- const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+ // Only resize the canvas backing store when size actually changes:
+ // resetting width/height every frame forces realloc + layout and makes pinch zoom stutter.
+ const bwPx=Math.round(cssW*dpr),bhPx=Math.round(cssH*dpr);
+ if(cv.width!==bwPx||cv.height!==bhPx){cv.style.height=cssH+'px';cv.width=bwPx;cv.height=bhPx;}
+ const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
  const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
  const grid=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';
  const txt=dark?'#93a5b5':'#5b6b7a';
@@ -264,7 +268,7 @@ function drawChart(){
  emas.forEach(e=>{for(let i=start;i<end;i++){const v=e[i];if(v!=null){hi=Math.max(hi,v);lo=Math.min(lo,v)}}});
  const pad=(hi-lo)*0.05||1;hi+=pad;lo-=pad;
  const y=v=>padT+(hi-v)/(hi-lo)*priceH;
- const x=i=>padL+step*(i-start+0.5);
+ const x=i=>padL+step*(i-startF+0.5);
  ctx.clearRect(0,0,cssW,cssH);
  ctx.font='11px sans-serif';ctx.fillStyle=txt;ctx.strokeStyle=grid;ctx.lineWidth=1;
  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,yy=y(v);
@@ -304,7 +308,7 @@ function drawChart(){
  ctx.stroke();
  // date labels
  ctx.fillStyle=txt;
- [start,start+Math.floor(count/3),start+Math.floor(count*2/3),end-1].forEach(i=>{
+ [start,start+Math.floor((end-start)/3),start+Math.floor((end-start)*2/3),end-1].forEach(i=>{
   if(dates[i])ctx.fillText(dates[i].slice(2),Math.min(x(i)-18,padL+W-44),cssH-4);
  });
  // hover crosshair + info
@@ -312,41 +316,78 @@ function drawChart(){
   ctx.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(x(hover),padT);ctx.lineTo(x(hover),volTop+volH);ctx.stroke();ctx.setLineDash([]);
   const chg=hover>0&&ch.c[hover-1]?((ch.c[hover]/ch.c[hover-1]-1)*100):null;
-  document.getElementById('chartInfo').textContent=
-   `${dates[hover]||''}｜開 ${fmt(ch.o[hover],2)} 高 ${fmt(ch.h[hover],2)} 低 ${fmt(ch.l[hover],2)} 收 ${fmt(ch.c[hover],2)}`
+  const infoTxt=`${dates[hover]||''}｜開 ${fmt(ch.o[hover],2)} 高 ${fmt(ch.h[hover],2)} 低 ${fmt(ch.l[hover],2)} 收 ${fmt(ch.c[hover],2)}`
    +(chg==null?'':`（${chg>=0?'+':''}${chg.toFixed(2)}%）`)
-   +`｜成交量 ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）｜顯示 ${count} 日`;
+   +`｜成交量 ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）｜顯示 ${Math.round(count)} 日`;
+  const infoEl=document.getElementById('chartInfo');
+  if(infoEl.textContent!==infoTxt)infoEl.textContent=infoTxt;
  }
 }
-// ===== Chart zoom / pan: pinch, wheel, drag, buttons, double-tap =====
+// ===== Chart zoom / pan: smooth continuous pinch, wheel, drag, buttons, double-tap =====
+// viewStart/viewCount are FRACTIONAL (no integer rounding) so pinch zoom moves
+// continuously instead of jumping one bar at a time. Gestures set a target view;
+// a requestAnimationFrame loop eases the rendered view toward it and coalesces
+// redraws to at most one per frame.
+let chartRaf=0;
+function clampViewVals(start,count){
+ const bars=chartState.ch.c.length;
+ count=Math.max(30,Math.min(bars,count));
+ start=Math.max(0,Math.min(bars-count,start));
+ return[start,count];
+}
 function clampChartView(){
  if(!chartState)return;
- const bars=chartState.ch.c.length;
- chartState.viewCount=Math.max(30,Math.min(bars,Math.round(chartState.viewCount||bars)));
- chartState.viewStart=Math.max(0,Math.min(bars-chartState.viewCount,Math.round(chartState.viewStart||0)));
- chartState.hover=Math.max(chartState.viewStart,Math.min(chartState.viewStart+chartState.viewCount-1,chartState.hover));
+ [chartState.viewStart,chartState.viewCount]=clampViewVals(chartState.viewStart||0,chartState.viewCount||chartState.ch.c.length);
+ if(chartState.targetStart==null){chartState.targetStart=chartState.viewStart;chartState.targetCount=chartState.viewCount;}
+ [chartState.targetStart,chartState.targetCount]=clampViewVals(chartState.targetStart,chartState.targetCount);
+ chartState.hover=Math.max(Math.floor(chartState.viewStart),Math.min(Math.ceil(chartState.viewStart+chartState.viewCount)-1,Math.round(chartState.hover||0)));
+}
+function scheduleChartDraw(){
+ if(chartRaf)return;
+ chartRaf=requestAnimationFrame(()=>{
+  chartRaf=0;
+  if(!chartState)return;
+  if(chartState.targetStart==null){chartState.targetStart=chartState.viewStart;chartState.targetCount=chartState.viewCount;}
+  const ds=chartState.targetStart-chartState.viewStart;
+  const dc=chartState.targetCount-chartState.viewCount;
+  if(Math.abs(ds)>0.002||Math.abs(dc)>0.002){
+   // ease toward target: smooths finger jitter without noticeable lag
+   chartState.viewStart+=ds*0.45;
+   chartState.viewCount+=dc*0.45;
+   drawChart();
+   scheduleChartDraw();
+  }else{
+   chartState.viewStart=chartState.targetStart;chartState.viewCount=chartState.targetCount;
+   drawChart();
+  }
+ });
+}
+function setChartTarget(start,count,hover){
+ if(!chartState)return;
+ [start,count]=clampViewVals(start,count);
+ chartState.targetStart=start;chartState.targetCount=count;
+ if(hover!=null)chartState.hover=Math.max(0,Math.min(chartState.ch.c.length-1,Math.round(hover)));
+ scheduleChartDraw();
 }
 function zoomChart(scale,anchorIdx){
  if(!chartState)return;
  const bars=chartState.ch.c.length;
- const oldCount=chartState.viewCount||bars,oldStart=chartState.viewStart||0;
+ const oldCount=chartState.targetCount??chartState.viewCount??bars;
+ const oldStart=chartState.targetStart??chartState.viewStart??0;
  const anchor=anchorIdx==null?oldStart+oldCount-1:Math.max(0,Math.min(bars-1,anchorIdx));
- const rel=oldCount>1?(anchor-oldStart)/(oldCount-1):1;
- chartState.viewCount=Math.max(30,Math.min(bars,Math.round(oldCount/scale)));
- chartState.viewStart=Math.round(anchor-rel*(chartState.viewCount-1));
- chartState.hover=Math.round(anchor);
- clampChartView();drawChart();
+ const rel=oldCount>0?(anchor-oldStart)/oldCount:1;
+ const newCount=Math.max(30,Math.min(bars,oldCount/scale));
+ setChartTarget(anchor-rel*newCount,newCount,anchor);
 }
 function resetChartZoom(){
  if(!chartState)return;
- chartState.viewStart=0;chartState.viewCount=chartState.ch.c.length;chartState.hover=chartState.ch.c.length-1;
- drawChart();
+ setChartTarget(0,chartState.ch.c.length,chartState.ch.c.length-1);
 }
 function chartIndexAt(clientX){
  const cv=document.getElementById('chartCanvas'),r=cv.getBoundingClientRect();
  const padL=6,padR=56,W=r.width-padL-padR;
  const start=chartState.viewStart||0,count=chartState.viewCount||chartState.ch.c.length;
- return Math.max(start,Math.min(start+count-1,start+Math.floor((clientX-r.left-padL)/W*count)));
+ return start+(clientX-r.left-padL)/W*count; // fractional, for stable anchors
 }
 (function(){
  const cv=document.getElementById('chartCanvas');
@@ -357,10 +398,14 @@ function chartIndexAt(clientX){
   e.preventDefault();
   zoomChart(Math.exp(-e.deltaY*0.0015),chartIndexAt(e.clientX));
  },{passive:false});
+ // stop iOS Safari page pinch-zoom / scroll from fighting the chart gesture
+ cv.addEventListener('touchmove',e=>{if(chartState)e.preventDefault();},{passive:false});
+ cv.addEventListener('gesturestart',e=>e.preventDefault());
  cv.addEventListener('dblclick',e=>{
   if(!chartState)return;
   e.preventDefault();
-  if((chartState.viewCount||160)>60)zoomChart((chartState.viewCount||160)/60,chartIndexAt(e.clientX));
+  const c=chartState.targetCount??chartState.viewCount??160;
+  if(c>60)zoomChart(c/60,chartIndexAt(e.clientX));
   else resetChartZoom();
  });
  cv.addEventListener('pointerdown',e=>{
@@ -369,11 +414,16 @@ function chartIndexAt(clientX){
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===2){
    const pts=[...pointers.values()];
-   pinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),count:chartState.viewCount,start:chartState.viewStart,midX:(pts[0].x+pts[1].x)/2};
+   const midX=(pts[0].x+pts[1].x)/2;
+   const r=cv.getBoundingClientRect();
+   pinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+          count:chartState.targetCount??chartState.viewCount,
+          anchor:chartIndexAt(midX),rectLeft:r.left,rectW:r.width};
    drag=null;
   }else if(pointers.size===1){
-   drag={x:e.clientX,y:e.clientY,start:chartState.viewStart,count:chartState.viewCount,moved:false,t:Date.now()};
-   chartState.hover=chartIndexAt(e.clientX);drawChart();
+   drag={x:e.clientX,y:e.clientY,start:chartState.targetStart??chartState.viewStart,
+         count:chartState.targetCount??chartState.viewCount,moved:false,t:Date.now()};
+   chartState.hover=Math.round(chartIndexAt(e.clientX));scheduleChartDraw();
   }
  });
  cv.addEventListener('pointermove',e=>{
@@ -382,10 +432,12 @@ function chartIndexAt(clientX){
   if(pinch&&pointers.size>=2){
    const pts=[...pointers.values()];
    const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   const midX=(pts[0].x+pts[1].x)/2;
    if(pinch.dist>0&&dist>0){
-    const anchor=chartIndexAt(pinch.midX);
-    chartState.viewCount=pinch.count;chartState.viewStart=pinch.start;
-    zoomChart(dist/pinch.dist,anchor);
+    // continuous: count scales with finger distance, anchor bar stays under midpoint
+    const W=pinch.rectW-62,relX=(midX-pinch.rectLeft-6)/W;
+    const newCount=pinch.count*pinch.dist/dist;
+    setChartTarget(pinch.anchor-relX*newCount,newCount,pinch.anchor);
    }
    return;
   }
@@ -394,31 +446,29 @@ function chartIndexAt(clientX){
    if(Math.abs(dx)>4)drag.moved=true;
    if(drag.moved){
     const r=cv.getBoundingClientRect(),W=r.width-62,stepPx=W/drag.count;
-    chartState.viewCount=drag.count;
-    chartState.viewStart=Math.round(drag.start-dx/stepPx);
-    chartState.hover=chartIndexAt(e.clientX);
-    clampChartView();drawChart();
+    setChartTarget(drag.start-dx/stepPx,drag.count,chartIndexAt(e.clientX));
    }else{
-    const i=chartIndexAt(e.clientX);
-    if(i!==chartState.hover){chartState.hover=i;drawChart()}
+    const i=Math.round(chartIndexAt(e.clientX));
+    if(i!==chartState.hover){chartState.hover=i;scheduleChartDraw();}
    }
    return;
   }
   if(e.pointerType==='mouse'&&e.buttons===0){
-   const i=chartIndexAt(e.clientX);
-   if(i!==chartState.hover){chartState.hover=i;drawChart()}
+   const i=Math.round(chartIndexAt(e.clientX));
+   if(i!==chartState.hover){chartState.hover=i;scheduleChartDraw();}
   }
  });
  function endPointer(e){
   const wasDrag=drag&&pointers.size===1;
   pointers.delete(e.pointerId);
   if(pointers.size<2)pinch=null;
-  if(wasDrag){
+  if(wasDrag&&chartState){
    const quick=Date.now()-drag.t<350&&!drag.moved;
    if(quick&&e.type==='pointerup'){
     const now=Date.now();
     if(now-lastTap<350&&Math.abs(e.clientX-lastTapX)<40){
-     if((chartState.viewCount||160)>60)zoomChart((chartState.viewCount||160)/60,chartIndexAt(e.clientX));
+     const c=chartState.targetCount??chartState.viewCount??160;
+     if(c>60)zoomChart(c/60,chartIndexAt(e.clientX));
      else resetChartZoom();
      lastTap=0;
     }else{lastTap=now;lastTapX=e.clientX}
