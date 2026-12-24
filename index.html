@@ -63,6 +63,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 .charttools{display:flex;gap:6px;align-items:center}.charttools button{padding:6px 11px;font-size:15px;line-height:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}
 .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px}
+.langswitch{margin-left:auto;display:flex;gap:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;overflow:hidden;flex:none}
+.langswitch button{background:transparent;color:#c3d3e6;border:0;border-radius:0;padding:7px 14px;font-size:13px;font-weight:700}
+.langswitch button.on{background:var(--acc);color:#06130c;box-shadow:none}
 </style>
 </head>
 <body>
@@ -72,66 +75,125 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 46 L24 34 L34 39 L54 16" fill="none" stroke="#4cc38a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 14 H55 V27" fill="none" stroke="#4cc38a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div>
 <h1>RS<span class="dot">.</span>Screener</h1>
-<div class="tagline">美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。</div>
+<div class="tagline" data-i18n="tagline">美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。</div>
 </div>
+<div class="langswitch"><button id="langZh" onclick="setLang('zh')">中文</button><button id="langEn" onclick="setLang('en')">EN</button></div>
 </div>
 <div class="badges">
-<span class="badge">全美股掃描</span>
-<span class="badge">RS Rating 排名</span>
-<span class="badge">行業組強度</span>
-<span class="badge">Setup 高EV 名單</span>
-<span class="badge plain">免費使用</span>
-<span class="badge plain">自動更新</span>
+<span class="badge" data-i18n="badge1">全美股掃描</span>
+<span class="badge" data-i18n="badge2">RS Rating 排名</span>
+<span class="badge" data-i18n="badge3">行業組強度</span>
+<span class="badge" data-i18n="badge4">Setup 高EV 名單</span>
+<span class="badge plain" data-i18n="badge5">免費使用</span>
+<span class="badge plain" data-i18n="badge6">自動更新</span>
 </div>
-<div class="sub" id="meta">載入中…</div>
+<div class="sub" id="meta" data-i18n="loading">載入中…</div>
 </header>
 <div class="cards" id="cards"></div>
 <div id="msig"></div>
 <div class="tabs">
-<button data-tab="stocks" class="on">個股名單</button>
-<button data-tab="groups">行業組排名</button>
-<button data-tab="etfs">板塊 ETF</button>
-<button data-tab="setups">Setup 高EV</button>
-<button data-tab="news">強勢板塊消息</button>
-<button data-tab="market">市場重大消息</button>
+<button data-tab="stocks" data-i18n="tab_stocks" class="on">個股名單</button>
+<button data-tab="groups" data-i18n="tab_groups">行業組排名</button>
+<button data-tab="etfs" data-i18n="tab_etfs">板塊 ETF</button>
+<button data-tab="setups" data-i18n="tab_setups">Setup 高EV</button>
+<button data-tab="news" data-i18n="tab_news">強勢板塊消息</button>
+<button data-tab="market" data-i18n="tab_market">市場重大消息</button>
 </div>
 <div class="controls" id="controls">
-<input id="q" placeholder="搜尋代號／行業" size="16">
-<button id="indBtn" onclick="toggleInd()">行業篩選</button>
-<select id="uni"><option value="">全部市值 &gt;US$3億</option><option value="large">大型 &gt;US$20億（J Law）</option><option value="mid">中型 US$3–20億</option><option value="mega">超大型 &gt;US$100億</option></select>
-<select id="tier"><option value="">全部級別</option><option>A-ready</option><option>B-watch</option></select>
-<select id="view"><option value="">全部股票</option><option value="off">進攻型 Beta≥0.9</option><option value="ad">A/D A 或 B</option><option value="near">接近 pivot ≤6%</option><option value="setup">有 Setup</option><option value="ev70">EV 分 ≥70</option></select>
+<input id="q" data-i18n-ph="searchPh" placeholder="搜尋代號／行業" size="16">
+<button id="indBtn" data-i18n="indFilter" onclick="toggleInd()">行業篩選</button>
+<select id="uni"><option value="" data-i18n="uniAll">全部市值 &gt;US$3億</option><option value="large" data-i18n="uniLarge">大型 &gt;US$20億（J Law）</option><option value="mid" data-i18n="uniMid">中型 US$3–20億</option><option value="mega" data-i18n="uniMega">超大型 &gt;US$100億</option></select>
+<select id="tier"><option value="" data-i18n="tierAll">全部級別</option><option>A-ready</option><option>B-watch</option></select>
+<select id="view"><option value="" data-i18n="viewAll">全部股票</option><option value="off" data-i18n="viewOff">進攻型 Beta≥0.9</option><option value="ad" data-i18n="viewAd">A/D A 或 B</option><option value="near" data-i18n="viewNear">接近 pivot ≤6%</option><option value="setup" data-i18n="viewSetup">有 Setup</option><option value="ev70" data-i18n="viewEv70">EV 分 ≥70</option></select>
 </div>
 <div id="indPanel" style="display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-<b>行業篩選</b>
-<select id="indMode"><option value="exclude">剔除所選行業</option><option value="include">只看所選行業</option></select>
-<button onclick="indAll(true)">全選</button><button onclick="indAll(false)">清除</button>
+<b data-i18n="indFilter">行業篩選</b>
+<select id="indMode"><option value="exclude" data-i18n="indExclude">剔除所選行業</option><option value="include" data-i18n="indInclude">只看所選行業</option></select>
+<button data-i18n="selectAll" onclick="indAll(true)">全選</button><button data-i18n="clear" onclick="indAll(false)">清除</button>
 <span id="indCount" style="color:var(--mut);font-size:13px"></span></div>
 <div id="indList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;font-size:13px;max-height:260px;overflow:auto"></div></div>
 <div class="tablebox"><table id="tbl"></table></div>
 <div id="popup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50" onclick="if(event.target===this)this.style.display='none'">
 <div style="background:var(--card);color:var(--txt);max-width:760px;margin:6vh auto;border-radius:14px;padding:16px;max-height:84vh;overflow:auto">
-<div style="display:flex;justify-content:space-between;align-items:center"><b id="popTitle"></b><button onclick="document.getElementById('popup').style.display='none'">關閉</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><b id="popTitle"></b><button onclick="document.getElementById('popup').style.display='none'" data-i18n="close">關閉</button></div>
 <div class="tablebox" style="margin-top:10px"><table id="popTbl"></table></div></div></div>
 <div id="chartModal" onclick="if(event.target===this)closeChart()">
 <div class="chartbox">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b id="chartTitle"></b><span class="charttools"><button onclick="zoomChart(1/1.4)" title="縮小">－</button><button onclick="zoomChart(1.4)" title="放大">＋</button><button onclick="resetChartZoom()" title="還原全圖">重置</button><button onclick="closeChart()">關閉</button></span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b id="chartTitle"></b><span class="charttools"><button onclick="zoomChart(1/1.4)" data-i18n-title="zoomOut" title="縮小">－</button><button onclick="zoomChart(1.4)" data-i18n-title="zoomIn" title="放大">＋</button><button data-i18n="reset" onclick="resetChartZoom()" data-i18n-title="resetTitle" title="還原全圖">重置</button><button onclick="closeChart()" data-i18n="close">關閉</button></span></div>
 <div id="chartInfo" style="color:var(--mut);font-size:13px;margin-top:4px"></div>
 <div class="legend" id="chartLegend"></div>
 <canvas id="chartCanvas" style="width:100%;display:block;touch-action:none;cursor:grab"></canvas>
-<div style="color:var(--mut);font-size:12px;margin-top:6px">撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線</div>
+<div data-i18n="chartHint" style="color:var(--mut);font-size:12px;margin-top:6px">撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線</div>
 </div></div>
-<p class="note"><b>方法與免責</b><br>撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
+<p class="note"><b data-i18n="noteTitle">方法與免責</b><br><span data-i18n-html="noteBody">撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</span></p>
 <footer>
-<div><span class="fbrand">RS.Screener</span>｜美股相對強度選股器</div>
-<div>數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議</div>
+<div><span class="fbrand">RS.Screener</span><span data-i18n="footerBrand">｜美股相對強度選股器</span></div>
+<div data-i18n="footerNote">數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議</div>
 </footer>
 </div>
 <script>
 let D=null,tab='stocks',sortKey='composite',sortDir=-1,indSel=new Set();
 const fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
 const cls=v=>v>0?'pos':v<0?'neg':'';
+const I18N={
+zh:{docTitle:'RS.Screener｜美股相對強度選股器',tagline:'美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。',badge1:'全美股掃描',badge2:'RS Rating 排名',badge3:'行業組強度',badge4:'Setup 高EV 名單',badge5:'免費使用',badge6:'自動更新',loading:'載入中…',
+tab_stocks:'個股名單',tab_groups:'行業組排名',tab_etfs:'板塊 ETF',tab_setups:'Setup 高EV',tab_news:'強勢板塊消息',tab_market:'市場重大消息',
+searchPh:'搜尋代號／行業',indFilter:'行業篩選',uniAll:'全部市值 >US$3億',uniLarge:'大型 >US$20億（J Law）',uniMid:'中型 US$3–20億',uniMega:'超大型 >US$100億',tierAll:'全部級別',
+viewAll:'全部股票',viewOff:'進攻型 Beta≥0.9',viewAd:'A/D A 或 B',viewNear:'接近 pivot ≤6%',viewSetup:'有 Setup',viewEv70:'EV 分 ≥70',
+indExclude:'剔除所選行業',indInclude:'只看所選行業',selectAll:'全選',clear:'清除',close:'關閉',zoomOut:'縮小',zoomIn:'放大',reset:'重置',resetTitle:'還原全圖',
+chartHint:'撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線',
+noteTitle:'方法與免責',footerBrand:'｜美股相對強度選股器',footerNote:'數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議',
+noteBody:'撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。',
+meta:(d,g,sc,pa,ar)=>`數據日期 ${d}｜更新 ${g}｜掃描 ${sc} 隻｜過硬過濾 ${pa} 隻｜A-ready ${ar} 隻`,
+cardSpy:'SPY 相對 200 日線',cardQqq:'QQQ 相對 200 日線',cardAbove50:'股票高於 50 日線',cardAbove200:'股票高於 200 日線',cardRsHigh:'RS 線 10 日內創新高',
+msigTitle:'股市見底／見頂概率',msigNote:'啟發式訊號分（2000–2026 指數／VIX 部分已回測，分數未校準，唔係真概率）',bottom:'見底',top:'見頂',greenLight:'QQQ 綠燈',lightOn:'已著',lightOff:'未著',spyLow:'SPY 20日低位',
+selected:n=>`已選 ${n} 個行業`,groupCount:n=>`（名單內 ${n} 隻）`,clickChart:'撳開日線圖',emptyGroup:'呢個行業組暫時無股票過硬過濾',
+hTicker:'代號',hIndustry:'行業',hGroupRank:'組排名',hComposite:'綜合分',hTier:'級別',hClose:'收市',hExcess63:'63日跑贏SPY%',hVs50:'vs50日%',hVs200:'vs200日%',hDistPivot:'距pivot%',hEv:'EV分',hMktcap:'市值US$B',
+hRank:'排名',hGroup:'行業組',hMembers:'組員',hMedRs:'RS中位',hMedExcess:'63日跑贏%',hPct200:'高於200日%',hPct50:'高於50日%',hRankChg:'20日排名升跌',hLeaders:'領袖',
+hTheme:'板塊',hRet21:'21日%',hRet63:'63日%',hExcess126:'126日跑贏%',hDd:'52週回撤%',hStop:'止蝕距離%',hGap:'跳空%',hVolRatio:'量比',
+newsHead:'強勢行業組同領袖股最新消息（Yahoo Finance 標題，未經核實，撳入原文）',rankChg20:'20日排名',leaders:'領袖',setupNews:'Setup 高EV 個股消息',
+liveLoading:'載入即時消息中…',liveFail:'即時消息載入失敗，顯示下面每日更新版本',lastUpdate:'最後更新 ',locale:'zh-HK',
+liveHead:'即時突發消息',refresh:'重新整理',econHead:'未來幾日美國重大經濟數據（Nasdaq 日曆，時間為 GMT，香港時間 +8）',actual:'實際',consensus:'預期',previous:'前值',
+noEcon:'未來幾日無重大美國數據（或日曆未更新）',earnHead:'大型股業績公布（市值 >US$500億）',epsForecast:'EPS 預期',indexNews:'指數／商品最新消息（Yahoo Finance 標題，未經核實）',
+dailyChart:'日線圖',noChart:'圖表數據待下次更新（下次自動更新後即可睇日線圖）',vol50:'成交量50MA',
+ohlc:(o,h,l,c)=>`開 ${o} 高 ${h} 低 ${l} 收 ${c}`,volLabel:'成交量',showing:n=>`顯示 ${n} 日`},
+en:{docTitle:'RS.Screener | US Relative Strength Stock Screener',tagline:'US relative strength screener — find the stocks and industry groups still beating the market when conditions are tough.',badge1:'Full US market scan',badge2:'RS Rating ranking',badge3:'Industry group strength',badge4:'High-EV setup list',badge5:'Free to use',badge6:'Auto-updating',loading:'Loading…',
+tab_stocks:'Stocks',tab_groups:'Industry Groups',tab_etfs:'Sector ETFs',tab_setups:'High-EV Setups',tab_news:'Strong Sector News',tab_market:'Market Headlines',
+searchPh:'Search ticker / industry',indFilter:'Industry filter',uniAll:'All market caps >US$300M',uniLarge:'Large >US$2B (J Law)',uniMid:'Mid US$300M–2B',uniMega:'Mega >US$10B',tierAll:'All tiers',
+viewAll:'All stocks',viewOff:'Offensive Beta≥0.9',viewAd:'A/D A or B',viewNear:'Near pivot ≤6%',viewSetup:'Has setup',viewEv70:'EV score ≥70',
+indExclude:'Exclude selected industries',indInclude:'Only selected industries',selectAll:'Select all',clear:'Clear',close:'Close',zoomOut:'Zoom out',zoomIn:'Zoom in',reset:'Reset',resetTitle:'Reset full chart',
+chartHint:'Tap background to exit · Pinch/scroll to zoom · Drag to pan · Double-tap to zoom/reset | Daily hollow candles | EMA 9/21/50/150 | Volume + 50-day average',
+noteTitle:'Method & Disclaimer',footerBrand:' | US Relative Strength Stock Screener',footerNote:'Data: Yahoo Finance / Nasdaq, not independently audited | Watchlist only, not investment advice',
+noteBody:'Click any stock (stock list / setups / industry group popup) to open its daily chart. Method: all US-listed stocks are pre-screened by market cap &gt; US$300M and price ≥ US$10, then hard-filtered to those above a rising 200-day line with dollar volume ≥ US$30M, and scored on RS Rating, RS line, trend, structure, volume, industry group strength and A/D. Data from Yahoo Finance / Nasdaq, not independently audited; the composite score has been backtested (2026-12-23) with no evidence it beats the filtered universe — watchlist only, not investment advice. Auto-updates every 15 minutes during US market hours and finalises after the close (intraday data uses unclosed prices; signals are based on the closing version). Setup types reference the public methods of J Law / Martin Luk / Qullamaggie (breakout near pivot, pullback to 9/21EMA, episodic pivot, RS line new high first, tight base); the EV score is a proxy based on setup quality, stop distance relative to ADR, RS, group strength and liquidity, backtested as a 2018–2026 ranking test, but it is not a true expected value nor a high win-rate guarantee. News headlines come from Yahoo Finance, unverified, and are not fundamental conclusions.',
+meta:(d,g,sc,pa,ar)=>`Data date ${d} | Updated ${g} | Scanned ${sc} | Passed hard filters ${pa} | A-ready ${ar}`,
+cardSpy:'SPY vs 200-day line',cardQqq:'QQQ vs 200-day line',cardAbove50:'Stocks above 50-day line',cardAbove200:'Stocks above 200-day line',cardRsHigh:'RS line new high within 10 days',
+msigTitle:'Market Bottom / Top Signal',msigNote:'Heuristic signal score (2000–2026 index/VIX part backtested, uncalibrated, not a true probability)',bottom:'Bottom',top:'Top',greenLight:'QQQ green light',lightOn:'On',lightOff:'Off',spyLow:'SPY 20-day low',
+selected:n=>`${n} industries selected`,groupCount:n=>` (${n} in list)`,clickChart:'Click for daily chart',emptyGroup:'No stocks in this group pass the hard filters right now',
+hTicker:'Ticker',hIndustry:'Industry',hGroupRank:'Group rank',hComposite:'Composite',hTier:'Tier',hClose:'Close',hExcess63:'63d vs SPY %',hVs50:'vs 50d %',hVs200:'vs 200d %',hDistPivot:'To pivot %',hEv:'EV score',hMktcap:'Mkt cap US$B',
+hRank:'Rank',hGroup:'Industry group',hMembers:'Members',hMedRs:'Median RS',hMedExcess:'63d excess %',hPct200:'Above 200d %',hPct50:'Above 50d %',hRankChg:'20d rank change',hLeaders:'Leaders',
+hTheme:'Sector',hRet21:'21d %',hRet63:'63d %',hExcess126:'126d excess %',hDd:'52w drawdown %',hStop:'Stop dist %',hGap:'Gap %',hVolRatio:'Vol ratio',
+newsHead:'Latest news on strong groups and leaders (Yahoo Finance headlines, unverified, click to read)',rankChg20:'20d rank',leaders:'leaders',setupNews:'High-EV setup stock news',
+liveLoading:'Loading live headlines…',liveFail:'live headlines failed to load; showing the daily version below',lastUpdate:'Last updated ',locale:'en-US',
+liveHead:'Live breaking headlines',refresh:'Refresh',econHead:'Major US economic data in the next few days (Nasdaq calendar, GMT; Hong Kong = GMT+8)',actual:'Actual',consensus:'Consensus',previous:'Previous',
+noEcon:'No major US data in the next few days (or calendar not updated)',earnHead:'Large-cap earnings (market cap >US$50B)',epsForecast:'EPS forecast',indexNews:'Index / commodity headlines (Yahoo Finance, unverified)',
+dailyChart:'Daily chart',noChart:'Chart data pending next update (daily chart available after the next auto-update)',vol50:'Volume 50MA',
+ohlc:(o,h,l,c)=>`O ${o} H ${h} L ${l} C ${c}`,volLabel:'Volume',showing:n=>`Showing ${n} days`}
+};
+let lang=localStorage.getItem('rs-lang')==='en'?'en':'zh';
+const t=k=>I18N[lang][k];
+function applyStatic(){
+ document.documentElement.lang=lang==='en'?'en':'zh-HK';document.title=t('docTitle');
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
+ document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+ document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title=t(el.dataset.i18nTitle)});
+ document.getElementById('langZh').classList.toggle('on',lang==='zh');
+ document.getElementById('langEn').classList.toggle('on',lang==='en');
+}
+function setLang(l){lang=l==='en'?'en':'zh';localStorage.setItem('rs-lang',lang);applyStatic();updIndCount();if(D)render();if(chartState)showChart(chartState.ticker)}
+applyStatic();
+
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildInd();render()});
 function buildInd(){
  const inds=[...new Set(D.stocks.map(s=>s.industry).filter(Boolean))].sort();
@@ -140,30 +202,30 @@ function buildInd(){
 function toggleInd(){const p=document.getElementById('indPanel');p.style.display=p.style.display==='none'?'block':'none'}
 function indToggle(cb){cb.checked?indSel.add(cb.value):indSel.delete(cb.value);updIndCount();render()}
 function indAll(on){indSel=new Set(on?[...document.querySelectorAll('#indList input')].map(x=>x.value):[]);document.querySelectorAll('#indList input').forEach(x=>x.checked=on);updIndCount();render()}
-function updIndCount(){document.getElementById('indCount').textContent=indSel.size?`已選 ${indSel.size} 個行業`:''}
+function updIndCount(){document.getElementById('indCount').textContent=indSel.size?t('selected')(indSel.size):''}
 function indOk(s){if(!indSel.size)return true;const m=document.getElementById('indMode').value;return m==='include'?indSel.has(s.industry):!indSel.has(s.industry)}
 function showGroup(ind){
  const rows=D.stocks.filter(s=>s.industry===ind).sort((a,b)=>b.composite-a.composite);
- document.getElementById('popTitle').textContent=ind+'（名單內 '+rows.length+' 隻）';
- document.getElementById('popTbl').innerHTML='<tr><th>代號</th><th>綜合分</th><th>EV分</th><th>RS</th><th>級別</th><th class="l">Setup</th></tr>'
-  +(rows.length?rows.map(s=>`<tr class="clickable" title="撳開日線圖" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td><b>${fmt(s.composite)}</b></td><td>${fmt(s.ev_score,0)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.tier}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join(''):'<tr><td class="l">呢個行業組暫時無股票過硬過濾</td></tr>');
+ document.getElementById('popTitle').textContent=ind+t('groupCount')(rows.length);
+ document.getElementById('popTbl').innerHTML=`<tr><th>${t('hTicker')}</th><th>${t('hComposite')}</th><th>${t('hEv')}</th><th>RS</th><th>${t('hTier')}</th><th class="l">Setup</th></tr>`
+  +(rows.length?rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td><b>${fmt(s.composite)}</b></td><td>${fmt(s.ev_score,0)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.tier}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join(''):`<tr><td class="l">${t('emptyGroup')}</td></tr>`);
  document.getElementById('popup').style.display='block';
 }
 function render(){
  const b=D.breadth,spy=D.regime[0],qqq=D.regime[1];
- document.getElementById('meta').textContent=`數據日期 ${D.dataDate}｜更新 ${D.generatedAt||''}｜掃描 ${b.scanned} 隻｜過硬過濾 ${b.pass} 隻｜A-ready ${b.aReady} 隻`;
+ document.getElementById('meta').textContent=t('meta')(D.dataDate,D.generatedAt||'',b.scanned,b.pass,b.aReady);
  document.getElementById('cards').innerHTML=`
-  <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>SPY 相對 200 日線</span></div>
-  <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>QQQ 相對 200 日線</span></div>
-  <div class="card"><b>${b.above50}%</b><span>股票高於 50 日線</span></div>
-  <div class="card"><b>${b.above200}%</b><span>股票高於 200 日線</span></div>
-  <div class="card"><b>${b.rsNewHigh}</b><span>RS 線 10 日內創新高</span></div>`;
+  <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>${t('cardSpy')}</span></div>
+  <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>${t('cardQqq')}</span></div>
+  <div class="card"><b>${b.above50}%</b><span>${t('cardAbove50')}</span></div>
+  <div class="card"><b>${b.above200}%</b><span>${t('cardAbove200')}</span></div>
+  <div class="card"><b>${b.rsNewHigh}</b><span>${t('cardRsHigh')}</span></div>`;
  const ms=D.marketSignal;
  if(ms){const bar=(v,c)=>`<div style="background:var(--line);border-radius:6px;height:14px;flex:1"><div style="width:${v}%;height:14px;border-radius:6px;background:${c}"></div></div>`;
-  document.getElementById('msig').innerHTML=`<b>股市見底／見頂概率</b> <span style="color:var(--mut);font-size:12px">啟發式訊號分（2000–2026 指數／VIX 部分已回測，分數未校準，唔係真概率）</span>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span style="width:86px">見底 ${ms.bottomProb}%</span>${bar(ms.bottomProb,'var(--acc)')}</div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:86px">見頂 ${ms.topProb}%</span>${bar(ms.topProb,'var(--bad)')}</div>
-  <div style="margin-top:8px;font-size:13px">QQQ 綠燈：<b class="${ms.greenLight?'pos':'neg'}">${ms.greenLight?'已著':'未著'}</b>${ms.vix?'｜VIX '+ms.vix:''}｜SPY 20日低位 ${ms.spyLow20}</div>
+  document.getElementById('msig').innerHTML=`<b>${t('msigTitle')}</b> <span style="color:var(--mut);font-size:12px">${t('msigNote')}</span>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span style="width:86px">${t('bottom')} ${ms.bottomProb}%</span>${bar(ms.bottomProb,'var(--acc)')}</div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:86px">${t('top')} ${ms.topProb}%</span>${bar(ms.topProb,'var(--bad)')}</div>
+  <div style="margin-top:8px;font-size:13px">${t('greenLight')}：<b class="${ms.greenLight?'pos':'neg'}">${ms.greenLight?t('lightOn'):t('lightOff')}</b>${ms.vix?'｜VIX '+ms.vix:''}｜${t('spyLow')} ${ms.spyLow20}</div>
   <div style="margin-top:6px;font-size:13px;color:var(--mut)">${ms.signals.map(x=>`<span class="${x.side==='bottom'?'pos':'neg'}">${x.side==='bottom'?'▲':'▼'} ${x.label}</span>`).join('　')}</div>`;}
  document.getElementById('controls').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
  if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else if(tab==='market')renderMarket();else renderEtfs();
@@ -177,41 +239,41 @@ function renderStocks(){
  let rows=D.stocks.filter(s=>uniOk(s)&&indOk(s)&&(!q||s.ticker.includes(q)||(s.industry||'').toUpperCase().includes(q))&&(!tier||s.tier===tier)
   &&(view!=='off'||s.beta>=0.9)&&(view!=='ad'||['A','B'].includes(s.ad_rating))&&(view!=='near'||s.dist_pivot_pct<=6)&&(view!=='setup'||(s.setup_label&&s.setup_label!=='—'))&&(view!=='ev70'||s.ev_score>=70));
  rows=sorted(rows).slice(0,200);
- document.getElementById('tbl').innerHTML=head([['ticker','代號'],['industry','行業','l'],['group_rank','組排名'],['composite','綜合分'],['tier','級別'],['close','收市'],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy','63日跑贏SPY%'],['vs50_pct','vs50日%'],['vs200_pct','vs200日%'],['dist_pivot_pct','距pivot%'],['adr_pct','ADR%'],['beta','Beta'],['ev_score','EV分'],['mktcap_b','市值US$B'],['setup_label','Setup','l']])
- +rows.map(s=>`<tr class="clickable" title="撳開日線圖" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.mktcap_b,1)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
+ document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['composite',t('hComposite')],['tier',t('hTier')],['close',t('hClose')],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy',t('hExcess63')],['vs50_pct',t('hVs50')],['vs200_pct',t('hVs200')],['dist_pivot_pct',t('hDistPivot')],['adr_pct','ADR%'],['beta','Beta'],['ev_score',t('hEv')],['mktcap_b',t('hMktcap')],['setup_label','Setup','l']])
+ +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.mktcap_b,1)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
 }
 function renderGroups(){
  const rows=sorted(D.groups);
- document.getElementById('tbl').innerHTML=head([['group_rank','排名'],['industry','行業組','l'],['n','組員'],['med_rs','RS中位'],['med_excess63','63日跑贏%'],['pct_above200','高於200日%'],['pct_above50','高於50日%'],['rank_change_20d','20日排名升跌'],['leaders','領袖','l']])
+ document.getElementById('tbl').innerHTML=head([['group_rank',t('hRank')],['industry',t('hGroup'),'l'],['n',t('hMembers')],['med_rs',t('hMedRs')],['med_excess63',t('hMedExcess')],['pct_above200',t('hPct200')],['pct_above50',t('hPct50')],['rank_change_20d',t('hRankChg')],['leaders',t('hLeaders'),'l']])
  +rows.map(g=>`<tr style="cursor:pointer" onclick="showGroup('${g.industry.replace(/'/g,"\\'")}')"><td>${g.group_rank}</td><td class="l" style="color:var(--acc)">${g.industry}</td><td>${g.n}</td><td>${fmt(g.med_rs,0)}</td><td class="${cls(g.med_excess63)}">${fmt(g.med_excess63)}</td><td>${fmt(g.pct_above200,0)}</td><td>${fmt(g.pct_above50,0)}</td><td class="${cls(g.rank_change_20d)}">${g.rank_change_20d>0?'+':''}${g.rank_change_20d}</td><td class="l">${g.leaders}</td></tr>`).join('');
 }
 function renderEtfs(){
  const rows=sorted(D.etfs);
- document.getElementById('tbl').innerHTML=head([['etf','ETF'],['theme','板塊','l'],['ret21','21日%'],['ret63','63日%'],['excess63','63日跑贏SPY%'],['excess126','126日跑贏%'],['vs200_pct','vs200日%'],['drawdown52w','52週回撤%']])
+ document.getElementById('tbl').innerHTML=head([['etf','ETF'],['theme',t('hTheme'),'l'],['ret21',t('hRet21')],['ret63',t('hRet63')],['excess63',t('hExcess63')],['excess126',t('hExcess126')],['vs200_pct',t('hVs200')],['drawdown52w',t('hDd')]])
  +rows.map(e=>`<tr><td>${e.etf}</td><td class="l">${e.theme}</td><td class="${cls(e.ret21)}">${fmt(e.ret21)}</td><td class="${cls(e.ret63)}">${fmt(e.ret63)}</td><td class="${cls(e.excess63)}">${fmt(e.excess63)}</td><td class="${cls(e.excess126)}">${fmt(e.excess126)}</td><td class="${cls(e.vs200_pct)}">${fmt(e.vs200_pct)}</td><td class="neg">${fmt(e.drawdown52w)}</td></tr>`).join('');
 }
 function renderSetups(){
  const uni=document.getElementById('uni').value;const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
  let rows=D.stocks.filter(s=>uniOk(s)&&indOk(s)&&s.setup_label&&s.setup_label!=='—');
  rows=sorted(rows).slice(0,100);
- document.getElementById('tbl').innerHTML=head([['ticker','代號'],['setup_label','Setup','l'],['ev_score','EV分'],['composite','綜合分'],['industry','行業','l'],['group_rank','組排名'],['close','收市'],['rs_rating','RS'],['dist_pivot_pct','距pivot%'],['stop_dist_pct','止蝕距離%'],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct','跳空%'],['vol_surge','量比']])
- +rows.map(s=>`<tr class="clickable" title="撳開日線圖" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td class="l">${s.setup_label}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.composite)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
+ document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['setup_label','Setup','l'],['ev_score',t('hEv')],['composite',t('hComposite')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['close',t('hClose')],['rs_rating','RS'],['dist_pivot_pct',t('hDistPivot')],['stop_dist_pct',t('hStop')],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct',t('hGap')],['vol_surge',t('hVolRatio')]])
+ +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${s.ticker} 📈</td><td class="l">${s.setup_label}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.composite)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
 }
 function renderNews(){
  const esc=t=>String(t||'').replace(/</g,'&lt;');
- let html='<tr><th class="l">強勢行業組同領袖股最新消息（Yahoo Finance 標題，未經核實，撳入原文）</th></tr>';
+ let html=`<tr><th class="l">${t('newsHead')}</th></tr>`;
  (D.news||[]).forEach(n=>{
-  html+=`<tr><td class="l"><b>#${n.group_rank} ${esc(n.industry)}</b>（20日排名 ${n.rank_change_20d>0?'+':''}${n.rank_change_20d}，領袖 ${n.leaders.join(', ')}）</td></tr>`;
+  html+=`<tr><td class="l"><b>#${n.group_rank} ${esc(n.industry)}</b>（${t('rankChg20')} ${n.rank_change_20d>0?'+':''}${n.rank_change_20d}，${t('leaders')} ${n.leaders.join(', ')}）</td></tr>`;
   n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• [${i.ticker}] <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`});
  });
- html+='<tr><th class="l">Setup 高EV 個股消息</th></tr>';
+ html+=`<tr><th class="l">${t('setupNews')}</th></tr>`;
  (D.stockNews||[]).forEach(n=>{n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• [${n.ticker}] <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
  document.getElementById('tbl').innerHTML=html;
 }
 let liveTimer=null;
 async function loadLive(){
  const el=document.getElementById('liveNews');if(!el)return;
- el.innerHTML='<tr><td class="l">載入即時消息中…</td></tr>';
+ el.innerHTML=`<tr><td class="l">${t('liveLoading')}</td></tr>`;
  const feeds=[['SPY','S&P 500'],['QQQ','Nasdaq 100'],['^VIX','VIX']];
  let html='';
  for(const [t,label] of feeds){
@@ -220,20 +282,20 @@ async function loadLive(){
    const r=await fetch(u);const d=await r.json();
    html+=`<tr><td class="l"><b>${label}</b></td></tr>`;
    (d.items||[]).slice(0,5).forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${String(i.title).replace(/</g,'&lt;')}</a> <span style="color:var(--mut)">${i.pubDate||''}</span></td></tr>`});
-  }catch(e){html+=`<tr><td class="l">${label} 即時消息載入失敗，顯示下面每日更新版本</td></tr>`}
+  }catch(e){html+=`<tr><td class="l">${label} ${t('liveFail')}</td></tr>`}
  }
  el.innerHTML=html;
- const ts=document.getElementById('liveTs');if(ts)ts.textContent='最後更新 '+new Date().toLocaleTimeString('zh-HK');
+ const ts=document.getElementById('liveTs');if(ts)ts.textContent=t('lastUpdate')+new Date().toLocaleTimeString(t('locale'));
 }
 function renderMarket(){
  const esc=t=>String(t||'').replace(/</g,'&lt;');
- let html='<tr><th class="l">即時突發消息 <span id="liveTs" style="font-weight:400"></span> <button onclick="loadLive()" style="padding:2px 10px">重新整理</button></th></tr><tbody id="liveNews"></tbody>';
- html+='<tr><th class="l">未來幾日美國重大經濟數據（Nasdaq 日曆，時間為 GMT，香港時間 +8）</th></tr>';
- (D.econ||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date} ${esc(e.time_gmt)} GMT｜<b>${esc(e.event)}</b>${e.actual?'｜實際 '+esc(e.actual):''}${e.consensus?'｜預期 '+esc(e.consensus):''}${e.previous?'｜前值 '+esc(e.previous):''}</td></tr>`});
- if(!(D.econ||[]).length)html+='<tr><td class="l">未來幾日無重大美國數據（或日曆未更新）</td></tr>';
- html+='<tr><th class="l">大型股業績公布（市值 &gt;US$500億）</th></tr>';
- (D.earnings||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date}｜<b>${esc(e.symbol)}</b> ${esc(e.name)}｜EPS 預期 ${esc(e.eps_forecast)}</td></tr>`});
- html+='<tr><th class="l">指數／商品最新消息（Yahoo Finance 標題，未經核實）</th></tr>';
+ let html=`<tr><th class="l">${t('liveHead')} <span id="liveTs" style="font-weight:400"></span> <button onclick="loadLive()" style="padding:2px 10px">${t('refresh')}</button></th></tr><tbody id="liveNews"></tbody>`;
+ html+=`<tr><th class="l">${t('econHead')}</th></tr>`;
+ (D.econ||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date} ${esc(e.time_gmt)} GMT｜<b>${esc(e.event)}</b>${e.actual?'｜'+t('actual')+' '+esc(e.actual):''}${e.consensus?'｜'+t('consensus')+' '+esc(e.consensus):''}${e.previous?'｜'+t('previous')+' '+esc(e.previous):''}</td></tr>`});
+ if(!(D.econ||[]).length)html+=`<tr><td class="l">${t('noEcon')}</td></tr>`;
+ html+=`<tr><th class="l">${t('earnHead')}</th></tr>`;
+ (D.earnings||[]).forEach(e=>{html+=`<tr><td class="l" style="white-space:normal">${e.date}｜<b>${esc(e.symbol)}</b> ${esc(e.name)}｜${t('epsForecast')} ${esc(e.eps_forecast)}</td></tr>`});
+ html+=`<tr><th class="l">${t('indexNews')}</th></tr>`;
  (D.marketNews||[]).forEach(n=>{html+=`<tr><td class="l"><b>${esc(n.label)}</b></td></tr>`;
   n.items.forEach(i=>{html+=`<tr><td class="l" style="white-space:normal">• <a href="${i.link}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(i.title)}</a> <span style="color:var(--mut)">${esc(i.date)}</span></td></tr>`})});
  document.getElementById('tbl').innerHTML=html;loadLive();clearInterval(liveTimer);liveTimer=setInterval(()=>{if(tab==='market')loadLive()},300000);
@@ -267,12 +329,12 @@ function volMa50(vols,bars){
 function showChart(ticker){
  const modal=document.getElementById('chartModal');
  const stock=(D.stocks||[]).find(x=>x.ticker===ticker)||{};
- document.getElementById('chartTitle').textContent=ticker+' 日線圖'+(stock.industry?'｜'+stock.industry:'');
+ document.getElementById('chartTitle').textContent=ticker+' '+t('dailyChart')+(stock.industry?'｜'+stock.industry:'');
  modal.style.display='block';
  const ch=D.charts&&D.charts.series?D.charts.series[ticker]:null;
  const info=document.getElementById('chartInfo'),legend=document.getElementById('chartLegend'),cv=document.getElementById('chartCanvas');
  if(!ch||!ch.c||!ch.c.length){
-  info.textContent='圖表數據待下次更新（下次自動更新後即可睇日線圖）';
+  info.textContent=t('noChart');
   legend.innerHTML='';cv.height=0;chartState=null;return;
  }
  const dates=D.charts.dates,bars=ch.c.length;
@@ -281,7 +343,7 @@ function showChart(ticker){
  chartState={ticker,dates,ch,emas,vma,hover:bars-1,viewStart:0,viewCount:bars};
  const last=bars-1;
  legend.innerHTML=EMA_DEFS.map(([span,color],i)=>`<span><i style="background:${color}"></i>EMA${span} <b>${emas[i][last]==null?'—':emas[i][last].toFixed(2)}</b></span>`).join('')
-  +`<span><i style="background:#93a5b5"></i>成交量50MA <b>${vma[last]==null?'—':fmtVol(vma[last])}</b></span>`;
+  +`<span><i style="background:#93a5b5"></i>${t('vol50')} <b>${vma[last]==null?'—':fmtVol(vma[last])}</b></span>`;
  drawChart();
 }
 function fmtVol(vk){ // input in thousands
@@ -368,9 +430,9 @@ function drawChart(){
   ctx.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(x(hover),padT);ctx.lineTo(x(hover),volTop+volH);ctx.stroke();ctx.setLineDash([]);
   const chg=hover>0&&ch.c[hover-1]?((ch.c[hover]/ch.c[hover-1]-1)*100):null;
-  const infoTxt=`${dates[hover]||''}｜開 ${fmt(ch.o[hover],2)} 高 ${fmt(ch.h[hover],2)} 低 ${fmt(ch.l[hover],2)} 收 ${fmt(ch.c[hover],2)}`
+  const infoTxt=`${dates[hover]||''}｜${t('ohlc')(fmt(ch.o[hover],2),fmt(ch.h[hover],2),fmt(ch.l[hover],2),fmt(ch.c[hover],2))}`
    +(chg==null?'':`（${chg>=0?'+':''}${chg.toFixed(2)}%）`)
-   +`｜成交量 ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）｜顯示 ${Math.round(count)} 日`;
+   +`｜${t('volLabel')} ${fmtVol(vols[hover])}（50MA ${fmtVol(vma[hover])}）｜${t('showing')(Math.round(count))}`;
   const infoEl=document.getElementById('chartInfo');
   if(infoEl.textContent!==infoTxt)infoEl.textContent=infoTxt;
  }
