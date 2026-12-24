@@ -121,6 +121,54 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 #googleBtn:hover{border-color:var(--acc)}
 .google-note{font-size:12px;color:var(--mut);line-height:1.55;margin-top:10px;text-align:center}
 .google-note a{color:var(--acc)}
+
+/* ===== v2 融合版面：市場狀態條 / 行業熱力 / sparkline / 評分徽章 ===== */
+.hero{position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--acc),#4aa3ff,#c86bfa)}
+#tickerBar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:-4px -2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tchip{flex:none;display:flex;align-items:baseline;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:var(--shadow)}
+.tchip b{font-size:13.5px}.tchip .tl{color:var(--mut);font-size:11.5px;font-weight:700;letter-spacing:.4px}
+.tchip .dotlive{width:8px;height:8px;border-radius:50%;background:var(--bad);align-self:center;flex:none}
+.tchip .dotlive.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.panel h2{border-left:4px solid var(--acc);padding-left:10px;line-height:1.25}
+.heatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.heattile{border-radius:12px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.10);color:#eaf1f8;transition:transform .12s,filter .12s;min-height:86px;display:flex;flex-direction:column;gap:2px;text-align:left;font-family:inherit}
+.heattile:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.heattile .hr{font-size:11px;opacity:.85;font-weight:700;letter-spacing:.4px}
+.heattile .hi{font-size:13.5px;font-weight:800;line-height:1.3}
+.heattile .hv{font-size:12px;opacity:.92;font-variant-numeric:tabular-nums}
+.heattile .hl{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heatlegend{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.heatlegend .grad{height:8px;width:150px;border-radius:4px;background:linear-gradient(90deg,#8c2b2b,#5a4a2a,#1d5c3a,#2ea36b)}
+.spark{display:inline-block;vertical-align:middle}
+.scorebadge{display:inline-block;min-width:42px;text-align:center;border-radius:999px;padding:2px 9px;font-weight:800;font-size:12.5px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.sb5{background:rgba(46,163,107,.28);color:#2ea36b;border-color:rgba(46,163,107,.65)}
+.sb4{background:rgba(46,163,107,.16);color:#2ea36b;border-color:rgba(46,163,107,.4)}
+.sb3{background:rgba(245,166,35,.16);color:#c47f0a;border-color:rgba(245,166,35,.45)}
+.sb2{background:rgba(245,166,35,.08);color:var(--mut);border-color:var(--line)}
+.sb1{background:rgba(240,101,95,.12);color:var(--bad);border-color:rgba(240,101,95,.4)}
+@media(prefers-color-scheme:dark){.sb3{color:#f5b94a}}
+.tierbadge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+.tierA{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c}
+.tierB{background:transparent;color:#c47f0a;border:1px solid rgba(245,166,35,.6)}
+@media(prefers-color-scheme:dark){.tierB{color:#f5b94a}}
+.adbadge{display:inline-block;min-width:24px;text-align:center;border-radius:7px;padding:1px 6px;font-weight:800;font-size:12px}
+.gauge{height:7px;border-radius:4px;background:var(--line);margin-top:9px;overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.quickbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.quickbar .qlabel{color:var(--mut);font-size:12.5px;font-weight:700}
+.quickbar button{border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+#resultCount{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums;margin-left:auto}
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;margin-top:10px}
+th,td{padding:7px 10px}
+td:first-child,th:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+thead th:first-child{z-index:3;background:var(--thead)}
+tbody tr:nth-child(even) td:first-child{background:var(--card2)}
+tr.clickable:hover td:first-child{background:var(--card2)}
+.tablebox::-webkit-scrollbar{height:10px;width:10px}
+.tablebox::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.pick .sparkwrap{margin-top:8px}
+@media(max-width:700px){.heatgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.card b{font-size:21px}#resultCount{margin-left:0;width:100%}}
 .authlink{background:none;border:0;color:var(--acc);font-size:13px;cursor:pointer;padding:6px 0;text-decoration:underline}
 </style>
 </head>
@@ -146,9 +194,11 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 </div>
 <div class="sub" id="meta" data-i18n="loading">載入中…</div>
 </header>
+<div id="tickerBar" aria-label="Market status"></div>
 <section class="panel" id="picks"><h2 data-i18n="picksTitle">今日精選</h2><p class="psum" id="pickSummary">載入中…</p><div class="pickgrid" id="pickGrid"></div></section>
 <div class="cards" id="cards"></div>
 <div id="msig"></div>
+<section class="panel" id="heatPanel"><h2 data-i18n="heatTitle">行業強弱熱力圖</h2><p class="psum" data-i18n="heatNote">顏色越綠代表行業組強度越高（組強度分 0–100），撳色塊睇組內股票。</p><div class="heatgrid" id="heatGrid"></div><div class="heatlegend"><span data-i18n="heatWeak">弱</span><span class="grad"></span><span data-i18n="heatStrong">強</span><span data-i18n="heatLegendNote">顯示最強 15 組＋最弱 3 組</span></div></section>
 <div class="tabs">
 <button data-tab="stocks" data-i18n="tab_stocks" class="on">個股名單</button>
 <button data-tab="groups" data-i18n="tab_groups">行業組排名</button>
@@ -158,6 +208,7 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 <button data-tab="market" data-i18n="tab_market">市場重大消息</button>
 <button data-tab="watch" data-i18n="tab_watch">⭐ 自選股</button>
 </div>
+<div class="quickbar" id="quickbar"><span class="qlabel" data-i18n="quickLabel">快速篩選</span><button data-quick="all" data-i18n="viewAll" onclick="setQuick('all')">全部股票</button><button data-quick="aready" onclick="setQuick('aready')">A-ready</button><button data-quick="ev70" data-i18n="viewEv70" onclick="setQuick('ev70')">EV 分 ≥70</button><button data-quick="near" data-i18n="viewNear" onclick="setQuick('near')">接近 pivot ≤6%</button><button data-quick="setup" data-i18n="viewSetup" onclick="setQuick('setup')">有 Setup</button><span id="resultCount"></span></div>
 <div class="sharebar"><button data-i18n="shareCard" onclick="openShare()">📤 分享自選股圖卡</button></div>
 <div class="controls" id="controls">
 <input id="q" data-i18n-ph="searchPh" placeholder="搜尋代號／行業" size="16">
@@ -256,7 +307,7 @@ meta:(d,g,sc,pa,ar)=>`數據日期 ${d}｜更新 ${g}｜掃描 ${sc} 隻｜過�
 cardSpy:'SPY 相對 200 日線',cardQqq:'QQQ 相對 200 日線',cardAbove50:'股票高於 50 日線',cardAbove200:'股票高於 200 日線',cardRsHigh:'RS 線 10 日內創新高',
 msigTitle:'股市見底／見頂概率',msigNote:'啟發式訊號分（2000–2026 指數／VIX 部分已回測，分數未校準，唔係真概率）',bottom:'見底',top:'見頂',greenLight:'QQQ 綠燈',lightOn:'已著',lightOff:'未著',spyLow:'SPY 20日低位',
 selected:n=>`已選 ${n} 個行業`,groupCount:n=>`（名單內 ${n} 隻）`,clickChart:'撳開日線圖',emptyGroup:'呢個行業組暫時無股票過硬過濾',
-hTicker:'代號',hIndustry:'行業',hGroupRank:'組排名',hComposite:'綜合分',hTier:'級別',hClose:'收市',hExcess63:'63日跑贏SPY%',hVs50:'vs50日%',hVs200:'vs200日%',hDistPivot:'距pivot%',hEv:'EV分',hMktcap:'市值US$B',
+heatTitle:'行業強弱熱力圖',heatNote:'顏色越綠代表行業組強度越高（組強度分 0–100），撳色塊睇組內股票。',heatWeak:'弱',heatStrong:'強',heatLegendNote:'顯示最強 15 組＋最弱 3 組',quickLabel:'快速篩選',hTrend:'40日走勢',hDayChg:'日升跌%',chipBreadth:'廣度 >200日',chipPass:'過硬過濾',resultCount:n=>`顯示 ${n} 隻`,hTicker:'代號',hIndustry:'行業',hGroupRank:'組排名',hComposite:'綜合分',hTier:'級別',hClose:'收市',hExcess63:'63日跑贏SPY%',hVs50:'vs50日%',hVs200:'vs200日%',hDistPivot:'距pivot%',hEv:'EV分',hMktcap:'市值US$B',
 hRank:'排名',hGroup:'行業組',hMembers:'組員',hMedRs:'RS中位',hMedExcess:'63日跑贏%',hPct200:'高於200日%',hPct50:'高於50日%',hRankChg:'20日排名升跌',hLeaders:'領袖',
 hTheme:'板塊',hRet21:'21日%',hRet63:'63日%',hExcess126:'126日跑贏%',hDd:'52週回撤%',hStop:'止蝕距離%',hGap:'跳空%',hVolRatio:'量比',
 newsHead:'強勢行業組同領袖股最新消息（Yahoo Finance 標題，未經核實，撳入原文）',rankChg20:'20日排名',leaders:'領袖',setupNews:'Setup 高EV 個股消息',
@@ -284,7 +335,7 @@ meta:(d,g,sc,pa,ar)=>`Data date ${d} | Updated ${g} | Scanned ${sc} | Passed har
 cardSpy:'SPY vs 200-day line',cardQqq:'QQQ vs 200-day line',cardAbove50:'Stocks above 50-day line',cardAbove200:'Stocks above 200-day line',cardRsHigh:'RS line new high within 10 days',
 msigTitle:'Market Bottom / Top Signal',msigNote:'Heuristic signal score (2000–2026 index/VIX part backtested, uncalibrated, not a true probability)',bottom:'Bottom',top:'Top',greenLight:'QQQ green light',lightOn:'On',lightOff:'Off',spyLow:'SPY 20-day low',
 selected:n=>`${n} industries selected`,groupCount:n=>` (${n} in list)`,clickChart:'Click for daily chart',emptyGroup:'No stocks in this group pass the hard filters right now',
-hTicker:'Ticker',hIndustry:'Industry',hGroupRank:'Group rank',hComposite:'Composite',hTier:'Tier',hClose:'Close',hExcess63:'63d vs SPY %',hVs50:'vs 50d %',hVs200:'vs 200d %',hDistPivot:'To pivot %',hEv:'EV score',hMktcap:'Mkt cap US$B',
+heatTitle:'Industry Strength Heatmap',heatNote:'Greener tiles mean stronger industry groups (group strength 0–100). Tap a tile to see its stocks.',heatWeak:'Weak',heatStrong:'Strong',heatLegendNote:'Top 15 groups + weakest 3',quickLabel:'Quick filters',hTrend:'40d trend',hDayChg:'Day %',chipBreadth:'Breadth >200d',chipPass:'Passed filters',resultCount:n=>`Showing ${n}`,hTicker:'Ticker',hIndustry:'Industry',hGroupRank:'Group rank',hComposite:'Composite',hTier:'Tier',hClose:'Close',hExcess63:'63d vs SPY %',hVs50:'vs 50d %',hVs200:'vs 200d %',hDistPivot:'To pivot %',hEv:'EV score',hMktcap:'Mkt cap US$B',
 hRank:'Rank',hGroup:'Industry group',hMembers:'Members',hMedRs:'Median RS',hMedExcess:'63d excess %',hPct200:'Above 200d %',hPct50:'Above 50d %',hRankChg:'20d rank change',hLeaders:'Leaders',
 hTheme:'Sector',hRet21:'21d %',hRet63:'63d %',hExcess126:'126d excess %',hDd:'52w drawdown %',hStop:'Stop dist %',hGap:'Gap %',hVolRatio:'Vol ratio',
 newsHead:'Latest news on strong groups and leaders (Yahoo Finance headlines, unverified, click to read)',rankChg20:'20d rank',leaders:'leaders',setupNews:'High-EV setup stock news',
@@ -405,21 +456,79 @@ function toggleWatch(tk,ev){if(ev)ev.stopPropagation();const adding=!watchlist.i
 function showGroup(ind){window._popInd=ind;
  const rows=D.stocks.filter(s=>s.industry===ind).sort((a,b)=>b.composite-a.composite);
  document.getElementById('popTitle').textContent=ind+t('groupCount')(rows.length);
- document.getElementById('popTbl').innerHTML=`<tr><th>${t('hTicker')}</th><th>${t('hComposite')}</th><th>${t('hEv')}</th><th>RS</th><th>${t('hTier')}</th><th class="l">Setup</th></tr>`
-  +(rows.length?rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker} 📈</td><td><b>${fmt(s.composite)}</b></td><td>${fmt(s.ev_score,0)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.tier}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join(''):`<tr><td class="l">${t('emptyGroup')}</td></tr>`);
+ document.getElementById('popTbl').innerHTML=`<tr><th>${t('hTicker')}</th><th>${t('hTrend')}</th><th>${t('hComposite')}</th><th>${t('hEv')}</th><th>RS</th><th>${t('hTier')}</th><th class="l">Setup</th></tr>`
+  +(rows.length?rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker}</td><td>${spark(s.ticker,64,24)}</td><td>${scoreBadge(s.composite)}</td><td>${scoreBadge(s.ev_score,0)}</td><td>${scoreBadge(s.rs_rating,0)}</td><td>${tierBadge(s.tier)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join(''):`<tr><td class="l">${t('emptyGroup')}</td></tr>`);
  document.getElementById('popup').style.display='block';
+}
+
+// ===== v2 視覺輔助：sparkline / 評分徽章 / tier 標籤 / 熱力色 =====
+function spark(tk,w=76,h=26){
+ const ch=D&&D.charts&&D.charts.series?D.charts.series[tk]:null;
+ if(!ch||!ch.c)return '<span style="color:var(--mut)">—</span>';
+ const vals=ch.c.slice(-40).filter(v=>v!=null);
+ if(vals.length<2)return '<span style="color:var(--mut)">—</span>';
+ const mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1;
+ const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-(v-mn)/rg*(h-4)).toFixed(1)}`).join(' ');
+ const up=vals[vals.length-1]>=vals[0],col=up?'#2ea36b':'#e5534b';
+ const area=`0,${h} ${pts} ${w},${h}`;
+ return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="${area}" fill="${col}" opacity="0.14"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function scoreBadge(v,dec=1){
+ if(v==null)return '—';
+ const c=v>=80?'sb5':v>=70?'sb4':v>=60?'sb3':v>=50?'sb2':'sb1';
+ return `<span class="scorebadge ${c}">${fmt(v,dec)}</span>`;
+}
+function tierBadge(tier){
+ if(!tier)return '—';
+ return `<span class="tierbadge ${tier==='A-ready'?'tierA':'tierB'}">${tier}</span>`;
+}
+function adBadge(r){
+ if(!r)return '—';
+ const map={A:'sb5',B:'sb4',C:'sb3',D:'sb2',E:'sb1'};
+ return `<span class="adbadge ${map[r]||'sb2'}">${r}</span>`;
+}
+function heatBg(strength){
+ // group_strength 0-100：紅 -> 琥珀 -> 綠（深色底，兩種主題都讀到）
+ const v=Math.max(0,Math.min(100,strength||0));
+ if(v>=75)return `linear-gradient(135deg,#14532d,${v>=90?'#1d7a4a':'#17603a'})`;
+ if(v>=55)return 'linear-gradient(135deg,#3f4a1e,#5a6428)';
+ if(v>=35)return 'linear-gradient(135deg,#5a4a2a,#6e5a30)';
+ return 'linear-gradient(135deg,#5c2424,#8c2b2b)';
+}
+function setQuick(q){
+ const tier=document.getElementById('tier'),view=document.getElementById('view');
+ if(tab!=='stocks'&&tab!=='setups'){tab='stocks';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='stocks'))}
+ tier.value=q==='aready'?'A-ready':'';
+ view.value=(q==='ev70'||q==='near'||q==='setup')?q:'';
+ render();
+}
+function syncQuick(){
+ const tier=document.getElementById('tier').value,view=document.getElementById('view').value;
+ const cur=tier==='A-ready'&&!view?'aready':(!tier&&view?view:(!tier&&!view?'all':''));
+ document.querySelectorAll('#quickbar button').forEach(b=>b.classList.toggle('on',b.dataset.quick===cur));
 }
 function render(){
  const b=D.breadth,spy=D.regime[0],qqq=D.regime[1];
  document.getElementById('meta').textContent=t('meta')(D.dataDate,D.generatedAt||'',b.scanned,b.pass,b.aReady);
  const top5=D.stocks.slice().sort((a,b)=>b.composite-a.composite).slice(0,5);
  document.getElementById('pickSummary').textContent=t('pickSummary')(D.marketSignal,b);
- document.getElementById('pickGrid').innerHTML=top5.map((s,i)=>`<div class="pick" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><div class="rk">#${i+1} · ${s.tier}</div><div class="tk">${starBtn(s.ticker)}${s.ticker}</div><div class="sc">${t('hComposite')} ${fmt(s.composite)} · RS ${fmt(s.rs_rating,0)}</div><div class="ind">${s.industry||''}${s.setup_label?'｜'+s.setup_label:''}</div></div>`).join('');
+ document.getElementById('pickGrid').innerHTML=top5.map((s,i)=>`<div class="pick" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><div class="rk">#${i+1} ${tierBadge(s.tier)}</div><div class="tk">${starBtn(s.ticker)}${s.ticker}</div><div class="sc">${t('hComposite')} ${fmt(s.composite)} · RS ${fmt(s.rs_rating,0)} · <span class="${cls(s.day_chg_pct)}">${s.day_chg_pct>=0?'+':''}${fmt(s.day_chg_pct)}%</span></div><div class="sparkwrap">${spark(s.ticker,120,34)}</div><div class="ind">${s.industry||''}${s.setup_label?'｜'+s.setup_label:''}</div></div>`).join('');
+ const ms0=D.marketSignal||{};
+ const chip=(label,val,sub,c)=>`<span class="tchip"><span class="tl">${label}</span><b class="${c||''}">${val}</b>${sub?`<span class="${c||''}">${sub}</span>`:''}</span>`;
+ document.getElementById('tickerBar').innerHTML=
+  chip('SPY',fmt(spy.close,2),`${spy.ret21_pct>=0?'+':''}${fmt(spy.ret21_pct)}% 21d`,cls(spy.ret21_pct))
+  +chip('QQQ',fmt(qqq.close,2),`${qqq.ret21_pct>=0?'+':''}${fmt(qqq.ret21_pct)}% 21d`,cls(qqq.ret21_pct))
+  +(ms0.vix?chip('VIX',ms0.vix,'',ms0.vix>=25?'neg':'pos'):'')
+  +`<span class="tchip"><span class="dotlive${ms0.greenLight?' on':''}"></span><span class="tl">${t('greenLight')}</span><b class="${ms0.greenLight?'pos':'neg'}">${ms0.greenLight?t('lightOn'):t('lightOff')}</b></span>`
+  +chip(t('bottom')+' / '+t('top'),`${ms0.bottomProb??'—'} / ${ms0.topProb??'—'}`,'')
+  +chip(t('chipBreadth'),b.above200+'%','',b.above200>=50?'pos':'neg')
+  +chip(t('chipPass'),b.pass+' / '+b.scanned,'')
+  +chip('A-ready',b.aReady,'','pos');
  document.getElementById('cards').innerHTML=`
   <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>${t('cardSpy')}</span></div>
   <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>${t('cardQqq')}</span></div>
-  <div class="card"><b>${b.above50}%</b><span>${t('cardAbove50')}</span></div>
-  <div class="card"><b>${b.above200}%</b><span>${t('cardAbove200')}</span></div>
+  <div class="card"><b>${b.above50}%</b><span>${t('cardAbove50')}</span><div class="gauge"><i style="width:${b.above50}%"></i></div></div>
+  <div class="card"><b>${b.above200}%</b><span>${t('cardAbove200')}</span><div class="gauge"><i style="width:${b.above200}%"></i></div></div>
   <div class="card"><b>${b.rsNewHigh}</b><span>${t('cardRsHigh')}</span></div>`;
  const ms=D.marketSignal;
  if(ms){const bar=(v,c)=>`<div style="background:var(--line);border-radius:6px;height:14px;flex:1"><div style="width:${v}%;height:14px;border-radius:6px;background:${c}"></div></div>`;
@@ -428,7 +537,12 @@ function render(){
   <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:86px">${t('top')} ${ms.topProb}%</span>${bar(ms.topProb,'var(--bad)')}</div>
   <div style="margin-top:8px;font-size:13px">${t('greenLight')}：<b class="${ms.greenLight?'pos':'neg'}">${ms.greenLight?t('lightOn'):t('lightOff')}</b>${ms.vix?'｜VIX '+ms.vix:''}｜${t('spyLow')} ${ms.spyLow20}</div>
   <div style="margin-top:6px;font-size:13px;color:var(--mut)">${ms.signals.map(x=>`<span class="${x.side==='bottom'?'pos':'neg'}">${x.side==='bottom'?'▲':'▼'} ${x.label}</span>`).join('　')}</div>`;}
+ const hg=(D.groups||[]).slice().sort((a,b)=>a.group_rank-b.group_rank);
+ const heatRows=[...hg.slice(0,15),...hg.slice(-3)];
+ document.getElementById('heatGrid').innerHTML=heatRows.map(g=>`<button class="heattile" style="background:${heatBg(g.group_strength)}" onclick="showGroup('${g.industry.replace(/'/g,"\\'")}')"><span class="hr">#${g.group_rank} · ${fmt(g.group_strength,0)}</span><span class="hi">${g.industry}</span><span class="hv">RS ${fmt(g.med_rs,0)} · 63d ${g.med_excess63>=0?'+':''}${fmt(g.med_excess63)}%</span><span class="hl">${g.leaders||''}</span></button>`).join('');
  document.getElementById('controls').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
+ document.getElementById('quickbar').style.display=(tab==='stocks'||tab==='setups')?'flex':'none';
+ syncQuick();
  if(tab==='stocks')renderStocks();else if(tab==='groups')renderGroups();else if(tab==='setups')renderSetups();else if(tab==='news')renderNews();else if(tab==='market')renderMarket();else if(tab==='watch')renderWatch();else renderEtfs();
 }
 function head(cols){return '<tr>'+cols.map(c=>`<th class="${c[2]||''}" onclick="sortBy('${c[0]}')">${c[1]}</th>`).join('')+'</tr>'}
@@ -440,15 +554,16 @@ function renderStocks(){
  let rows=D.stocks.filter(s=>uniOk(s)&&indOk(s)&&(!q||s.ticker.includes(q)||(s.industry||'').toUpperCase().includes(q))&&(!tier||s.tier===tier)
   &&(view!=='off'||s.beta>=0.9)&&(view!=='ad'||['A','B'].includes(s.ad_rating))&&(view!=='near'||s.dist_pivot_pct<=6)&&(view!=='setup'||(s.setup_label&&s.setup_label!=='—'))&&(view!=='ev70'||s.ev_score>=70));
  rows=sorted(rows).slice(0,200);
- document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['composite',t('hComposite')],['tier',t('hTier')],['close',t('hClose')],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy',t('hExcess63')],['vs50_pct',t('hVs50')],['vs200_pct',t('hVs200')],['dist_pivot_pct',t('hDistPivot')],['adr_pct','ADR%'],['beta','Beta'],['ev_score',t('hEv')],['mktcap_b',t('hMktcap')],['setup_label','Setup','l']])
- +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker} 📈</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td><b>${fmt(s.composite)}</b></td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${s.ad_rating||'—'}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.mktcap_b,1)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
+ document.getElementById('resultCount').textContent=t('resultCount')(rows.length);
+ document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['ret10',t('hTrend')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['composite',t('hComposite')],['tier',t('hTier')],['close',t('hClose')],['day_chg_pct',t('hDayChg')],['rs_rating','RS'],['ad_rating','A/D'],['excess63_vs_spy',t('hExcess63')],['vs50_pct',t('hVs50')],['vs200_pct',t('hVs200')],['dist_pivot_pct',t('hDistPivot')],['adr_pct','ADR%'],['beta','Beta'],['ev_score',t('hEv')],['mktcap_b',t('hMktcap')],['setup_label','Setup','l']])
+ +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker}</td><td>${spark(s.ticker)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${scoreBadge(s.composite)}</td><td>${tierBadge(s.tier)}</td><td>${fmt(s.close,2)}</td><td class="${cls(s.day_chg_pct)}">${s.day_chg_pct>=0?'+':''}${fmt(s.day_chg_pct)}</td><td>${scoreBadge(s.rs_rating,0)}</td><td>${adBadge(s.ad_rating)}</td><td class="${cls(s.excess63_vs_spy)}">${fmt(s.excess63_vs_spy)}</td><td class="${cls(s.vs50_pct)}">${fmt(s.vs50_pct)}</td><td class="${cls(s.vs200_pct)}">${fmt(s.vs200_pct)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.adr_pct)}</td><td>${fmt(s.beta,2)}</td><td>${scoreBadge(s.ev_score,0)}</td><td>${fmt(s.mktcap_b,1)}</td><td class="l">${s.setup_label||'—'}</td></tr>`).join('');
 }
 function renderWatch(){
  if(!watchlist.length){document.getElementById('tbl').innerHTML=`<tr><td class="l" style="white-space:normal;padding:18px">${t('watchEmpty')}</td></tr>`;return}
  const rows=watchlist.map(tk=>({tk,s:D.stocks.find(x=>x.ticker===tk)}));
- document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['composite',t('hComposite')],['ev_score',t('hEv')],['rs_rating','RS'],['tier',t('hTier')],['close',t('hClose')],['setup_label','Setup','l'],['industry',t('hIndustry'),'l']])
- +rows.map(({tk,s})=>s?`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${tk}')"><td>${starBtn(tk)}${tk} 📈</td><td><b>${fmt(s.composite)}</b></td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.rs_rating,0)}</td><td>${s.tier}</td><td>${fmt(s.close,2)}</td><td class="l">${s.setup_label||'—'}</td><td class="l">${s.industry||''}</td></tr>`
- :`<tr><td>${starBtn(tk)}${tk}</td><td class="l" colspan="7" style="color:var(--mut)">${t('notInList')}</td></tr>`).join('');
+ document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['ret10',t('hTrend')],['composite',t('hComposite')],['ev_score',t('hEv')],['rs_rating','RS'],['tier',t('hTier')],['close',t('hClose')],['day_chg_pct',t('hDayChg')],['setup_label','Setup','l'],['industry',t('hIndustry'),'l']])
+ +rows.map(({tk,s})=>s?`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${tk}')"><td>${starBtn(tk)}${tk}</td><td>${spark(tk)}</td><td>${scoreBadge(s.composite)}</td><td>${scoreBadge(s.ev_score,0)}</td><td>${scoreBadge(s.rs_rating,0)}</td><td>${tierBadge(s.tier)}</td><td>${fmt(s.close,2)}</td><td class="${cls(s.day_chg_pct)}">${s.day_chg_pct>=0?'+':''}${fmt(s.day_chg_pct)}</td><td class="l">${s.setup_label||'—'}</td><td class="l">${s.industry||''}</td></tr>`
+ :`<tr><td>${starBtn(tk)}${tk}</td><td class="l" colspan="9" style="color:var(--mut)">${t('notInList')}</td></tr>`).join('');
 }
 let shareBlob=null,shareUrl=null;
 function openShare(){
@@ -491,7 +606,7 @@ function downloadShare(){if(!shareUrl)return;const a=document.createElement('a')
 function renderGroups(){
  const rows=sorted(D.groups);
  document.getElementById('tbl').innerHTML=head([['group_rank',t('hRank')],['industry',t('hGroup'),'l'],['n',t('hMembers')],['med_rs',t('hMedRs')],['med_excess63',t('hMedExcess')],['pct_above200',t('hPct200')],['pct_above50',t('hPct50')],['rank_change_20d',t('hRankChg')],['leaders',t('hLeaders'),'l']])
- +rows.map(g=>`<tr style="cursor:pointer" onclick="showGroup('${g.industry.replace(/'/g,"\\'")}')"><td>${g.group_rank}</td><td class="l" style="color:var(--acc)">${g.industry}</td><td>${g.n}</td><td>${fmt(g.med_rs,0)}</td><td class="${cls(g.med_excess63)}">${fmt(g.med_excess63)}</td><td>${fmt(g.pct_above200,0)}</td><td>${fmt(g.pct_above50,0)}</td><td class="${cls(g.rank_change_20d)}">${g.rank_change_20d>0?'+':''}${g.rank_change_20d}</td><td class="l">${g.leaders}</td></tr>`).join('');
+ +rows.map(g=>`<tr style="cursor:pointer" onclick="showGroup('${g.industry.replace(/'/g,"\\'")}')"><td><span class="scorebadge" style="background:${heatBg(g.group_strength)};color:#eaf1f8;min-width:34px">${g.group_rank}</span></td><td class="l" style="color:var(--acc)">${g.industry}</td><td>${g.n}</td><td>${fmt(g.med_rs,0)}</td><td class="${cls(g.med_excess63)}">${fmt(g.med_excess63)}</td><td>${fmt(g.pct_above200,0)}</td><td>${fmt(g.pct_above50,0)}</td><td class="${cls(g.rank_change_20d)}">${g.rank_change_20d>0?'+':''}${g.rank_change_20d}</td><td class="l">${g.leaders}</td></tr>`).join('');
 }
 function renderEtfs(){
  const rows=sorted(D.etfs);
@@ -502,8 +617,9 @@ function renderSetups(){
  const uni=document.getElementById('uni').value;const uniOk=s=>!uni||(uni==='large'&&s.mktcap_b>2)||(uni==='mid'&&s.mktcap_b>0.3&&s.mktcap_b<=2)||(uni==='mega'&&s.mktcap_b>10);
  let rows=D.stocks.filter(s=>uniOk(s)&&indOk(s)&&s.setup_label&&s.setup_label!=='—');
  rows=sorted(rows).slice(0,100);
- document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['setup_label','Setup','l'],['ev_score',t('hEv')],['composite',t('hComposite')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['close',t('hClose')],['rs_rating','RS'],['dist_pivot_pct',t('hDistPivot')],['stop_dist_pct',t('hStop')],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct',t('hGap')],['vol_surge',t('hVolRatio')]])
- +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker} 📈</td><td class="l">${s.setup_label}</td><td><b>${fmt(s.ev_score,0)}</b></td><td>${fmt(s.composite)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${fmt(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
+ document.getElementById('resultCount').textContent=t('resultCount')(rows.length);
+ document.getElementById('tbl').innerHTML=head([['ticker',t('hTicker')],['ret10',t('hTrend')],['setup_label','Setup','l'],['ev_score',t('hEv')],['composite',t('hComposite')],['tier',t('hTier')],['industry',t('hIndustry'),'l'],['group_rank',t('hGroupRank')],['close',t('hClose')],['rs_rating','RS'],['dist_pivot_pct',t('hDistPivot')],['stop_dist_pct',t('hStop')],['adr_pct','ADR%'],['vs9ema_pct','vs9EMA%'],['gap_pct',t('hGap')],['vol_surge',t('hVolRatio')]])
+ +rows.map(s=>`<tr class="clickable" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><td>${starBtn(s.ticker)}${s.ticker}</td><td>${spark(s.ticker)}</td><td class="l">${s.setup_label}</td><td>${scoreBadge(s.ev_score,0)}</td><td>${scoreBadge(s.composite)}</td><td>${tierBadge(s.tier)}</td><td class="l">${s.industry||''}</td><td>${s.group_rank??'—'}</td><td>${fmt(s.close,2)}</td><td>${scoreBadge(s.rs_rating,0)}</td><td>${fmt(s.dist_pivot_pct)}</td><td>${fmt(s.stop_dist_pct)}</td><td>${fmt(s.adr_pct)}</td><td class="${cls(s.vs9ema_pct)}">${fmt(s.vs9ema_pct)}</td><td class="${cls(s.gap_pct)}">${fmt(s.gap_pct)}</td><td>${fmt(s.vol_surge)}</td></tr>`).join('');
 }
 function renderNews(){
  const esc=t=>String(t||'').replace(/</g,'&lt;');
