@@ -3,42 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RS.Screener</title>
+<title>RS.Screener｜美股相對強度選股器</title>
+<meta name="description" content="RS.Screener 美股相對強度選股器：掃描全美上市股票，按 RS Rating、趨勢、行業組強度同 Setup 質素整理觀察名單，附日線圖、市場見底／見頂訊號分同強勢板塊消息。免費、自動更新，只作觀察，唔係投資建議。">
+<meta property="og:title" content="RS.Screener｜美股相對強度選股器">
+<meta property="og:description" content="全美股相對強度掃描、行業組排名、Setup 高EV 名單同日線圖，自動更新，免費使用。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hwhhwh866.github.io/rs-screener/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M10 46 L24 34 L34 39 L54 16' fill='none' stroke='%234cc38a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 14 H55 V27' fill='none' stroke='%234cc38a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:#0f141a;--card:#1a222c;--txt:#e8eef4;--mut:#93a5b5;--acc:#4cc38a;--bad:#e5534b;--line:#2a3644}
-@media(prefers-color-scheme:light){:root{--bg:#f5f7fa;--card:#fff;--txt:#16202a;--mut:#5b6b7a;--line:#dde4ec}}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--txt)}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:8px 0 4px}.sub{color:var(--mut);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.card b{font-size:20px}.card span{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+:root{color-scheme:light dark;--bg:#0b1220;--bg2:#0f1830;--card:#141e30;--card2:#182540;--txt:#eaf1f8;--mut:#94a7bd;--acc:#4cc38a;--acc2:#2ea36b;--bad:#f0655f;--line:#24334d;--shadow:0 10px 30px rgba(0,0,0,.35);--thead:#101b2e;--zebra:rgba(255,255,255,.025)}
+@media(prefers-color-scheme:light){:root{--bg:#eef2f7;--bg2:#e3ebf5;--card:#ffffff;--card2:#f4f8fc;--txt:#14202f;--mut:#5b6b7d;--acc:#1d9d63;--acc2:#178a54;--bad:#d64541;--line:#d9e3ef;--shadow:0 10px 28px rgba(20,40,70,.10);--thead:#eef3f9;--zebra:rgba(20,50,90,.03)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);color:var(--txt);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 34px}
+.hero{background:linear-gradient(135deg,#0d1b33,#123324 130%);border:1px solid #22365a;border-radius:20px;padding:26px 26px 22px;box-shadow:var(--shadow);color:#eaf1f8;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:14px;background:#0b1220;border:1px solid #2a456e;display:flex;align-items:center;justify-content:center;flex:none}
+.logo svg{width:34px;height:34px}
+h1{font-size:30px;margin:0;letter-spacing:.5px;line-height:1.1}
+h1 .dot{color:var(--acc)}
+.tagline{color:#b9cadd;font-size:14.5px;margin-top:6px;line-height:1.55}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{font-size:12.5px;font-weight:600;color:#cfe6d8;background:rgba(76,195,138,.14);border:1px solid rgba(76,195,138,.45);border-radius:999px;padding:5px 12px}
+.badge.plain{color:#c3d3e6;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+.sub{color:#9fb4ca;font-size:13px;margin-top:14px;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 16px 13px;box-shadow:var(--shadow)}
+.card b{font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.card span{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
 .neg{color:var(--bad)}.pos{color:var(--acc)}
-.tabs{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
-button,select,input{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
-button.on{background:var(--acc);color:#08130c;border-color:var(--acc);font-weight:700}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
-th{cursor:pointer;color:var(--mut);font-weight:600}td:first-child,th:first-child{text-align:left;font-weight:700}
+#msig{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:6px;box-shadow:var(--shadow)}
+.tabs{display:flex;gap:8px;margin:20px 0 12px;flex-wrap:wrap}
+.tabs button{border-radius:999px;padding:9px 17px;font-weight:600}
+button,select,input{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:14px;font-family:inherit;transition:border-color .15s,background .15s,transform .05s}
+button{cursor:pointer}
+button:hover,select:hover,input:hover{border-color:var(--acc)}
+button:active{transform:translateY(1px)}
+button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c;border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(46,163,107,.35)}
+input:focus,select:focus{outline:2px solid rgba(76,195,138,.5);outline-offset:1px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tablebox{overflow:auto;max-height:78vh;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line)}
+thead th,th{position:sticky;top:0;background:var(--thead);z-index:2}
+th{cursor:pointer;color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.3px}
+th:hover{color:var(--acc)}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td:first-child,th:first-child{text-align:left;font-weight:700}
 td.l,th.l{text-align:left}
-.note{color:var(--mut);font-size:12px;line-height:1.7;margin-top:14px}
-tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.08)}
-#chartModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
-.chartbox{background:var(--card);color:var(--txt);max-width:980px;margin:3vh auto;border-radius:14px;padding:14px;max-height:94vh;overflow:auto}
-@media(max-width:700px){.chartbox{margin:10px;border-radius:14px;max-height:calc(100vh - 20px)}}
-.charttools{display:flex;gap:6px;align-items:center}.charttools button{padding:6px 10px;font-size:15px;line-height:1}
+.note{color:var(--mut);font-size:12.5px;line-height:1.75;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.note b{color:var(--txt)}
+footer{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px;line-height:1.7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer .fbrand{font-weight:700;color:var(--txt)}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10)}
+#chartModal{display:none;position:fixed;inset:0;background:rgba(4,10,20,.68);z-index:60;backdrop-filter:blur(3px)}
+.chartbox{background:var(--card);color:var(--txt);max-width:980px;margin:3vh auto;border-radius:18px;padding:16px;max-height:94vh;overflow:auto;box-shadow:var(--shadow);border:1px solid var(--line)}
+@media(max-width:700px){.chartbox{margin:10px;border-radius:16px;max-height:calc(100vh - 20px)}.hero{padding:20px}h1{font-size:25px}.wrap{padding:14px 10px 28px}}
+.charttools{display:flex;gap:6px;align-items:center}.charttools button{padding:6px 11px;font-size:15px;line-height:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0}
 .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>RS.Screener</h1>
+<header class="hero">
+<div class="brand">
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 46 L24 34 L34 39 L54 16" fill="none" stroke="#4cc38a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 14 H55 V27" fill="none" stroke="#4cc38a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div>
+<h1>RS<span class="dot">.</span>Screener</h1>
+<div class="tagline">美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。</div>
+</div>
+</div>
+<div class="badges">
+<span class="badge">全美股掃描</span>
+<span class="badge">RS Rating 排名</span>
+<span class="badge">行業組強度</span>
+<span class="badge">Setup 高EV 名單</span>
+<span class="badge plain">免費使用</span>
+<span class="badge plain">自動更新</span>
+</div>
 <div class="sub" id="meta">載入中…</div>
+</header>
 <div class="cards" id="cards"></div>
-<div id="msig" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:6px"></div>
+<div id="msig"></div>
 <div class="tabs">
 <button data-tab="stocks" class="on">個股名單</button>
 <button data-tab="groups">行業組排名</button>
@@ -74,7 +122,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.08
 <canvas id="chartCanvas" style="width:100%;display:block;touch-action:none;cursor:grab"></canvas>
 <div style="color:var(--mut);font-size:12px;margin-top:6px">撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線</div>
 </div></div>
-<p class="note">撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
+<p class="note"><b>方法與免責</b><br>撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</p>
+<footer>
+<div><span class="fbrand">RS.Screener</span>｜美股相對強度選股器</div>
+<div>數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議</div>
+</footer>
 </div>
 <script>
 let D=null,tab='stocks',sortKey='composite',sortDir=-1,indSel=new Set();
