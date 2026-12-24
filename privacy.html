@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RS.Screener 私隱政策 Privacy Policy</title>
-<meta name="description" content="RS.Screener 私隱政策：無帳戶、唔收集個人資料，自選股同語言選擇只存喺你自己裝置，訪客計數唔追蹤個人。">
+<meta name="description" content="RS.Screener 私隱政策：帳戶資料存 Supabase、電郵用途、推廣同意可隨時撤回、唔賣資料；未登入自選股只存你自己裝置。">
 <meta property="og:title" content="RS.Screener 私隱政策 Privacy Policy">
-<meta property="og:description" content="無帳戶、唔收集個人資料；自選股只存喺你自己裝置。">
+<meta property="og:description" content="Account data stored with Supabase; marketing consent is optional and revocable; we never sell your data.">
 <meta property="og:type" content="article"><meta property="og:url" content="https://hwhhwh866.github.io/rs-screener/privacy.html">
 <meta name="theme-color" content="#0b1220"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>:root{color-scheme:light dark;--bg:#0b1220;--card:#141e30;--txt:#eaf1f8;--mut:#94a7bd;--acc:#4cc38a;--line:#24334d}
@@ -19,9 +19,13 @@ footer{color:var(--mut);font-size:12.5px;margin-top:28px;border-top:1px solid va
 <div class="lang"><button id="bZh" onclick="setL('zh')">中文</button><button id="bEn" onclick="setL('en')">EN</button></div>
 <div data-lang="zh"><h1>私隱政策</h1><p>最後更新：2026-12-24</p>
 <div class="card"><h2>我哋收集咩？</h2>
-<p><b>唔收集個人資料。</b>呢個網站無帳戶系統，唔使註冊，唔會要求你嘅姓名、電郵或任何個人資料（訂閱電郵功能推出時會另外說明）。</p>
+<p><b>唔註冊就唔收集個人資料。</b>你可以唔開帳戶照用成個網站；只有你主動註冊帳戶，先會收集下面嘅資料。</p>
 <ul>
-<li><b>localStorage（你部裝置）</b>：語言選擇（中文／EN）同自選股名單只存喺你自己裝置嘅瀏覽器，唔會上傳去任何伺服器。你可以隨時喺瀏覽器清除網站數據刪走佢哋。</li>
+<li><b>帳戶資料（Supabase）</b>：註冊時嘅電郵地址同密碼（密碼經加密雜湊儲存，我哋睇唔到原文）、你嘅自選股名單（登入後同步，方便換裝置）、推廣同意狀態同同意時間。資料存喺 Supabase 嘅伺服器，存取受 Row Level Security 限制，只有你自己帳戶讀寫到自己嘅資料。</li>
+<li><b>電郵用途</b>：帳戶電郵只用嚟登入、確認註冊（雙重確認）、重設密碼同帳戶通知。<b>推廣電郵（每日精選／推廣訊息）要你註冊時另外剔同意先會寄</b>，預設唔剔、唔剔唔影響使用；每封推廣電郵都有退訂連結，退訂即時生效。</li>
+<li><b>撤回同意／刪除帳戶</b>：你可以隨時用推廣電郵入面嘅退訂連結撤回推廣同意。想刪除帳戶同全部資料，電郵聯絡我哋（地址見網站訂閱區／寄件電郵），我哋會刪除你嘅帳戶、自選股同同意記錄。</li>
+<li><b>唔賣資料</b>：我哋唔會出售、出租或轉交你嘅電郵或個人資料畀第三方做推廣。</li>
+<li><b>localStorage（你部裝置）</b>：語言選擇（中文／EN）同未登入時嘅自選股名單只存喺你自己裝置嘅瀏覽器。你可以隨時喺瀏覽器清除網站數據刪走佢哋。</li>
 <li><b>訪客計數</b>：網站用 hits.sh 一張隱藏小圖計頁面載入次數，畀我哋知道有幾多人用。佢只計次數，唔收集 IP、裝置指紋或個人資料，亦唔用 cookie 追蹤你。</li>
 <li><b>託管</b>：網站放喺 GitHub Pages，GitHub 可能按其私隱政策記錄基本伺服器日誌，我哋接觸唔到亦唔會用嚟識別你。</li>
 </ul></div>
@@ -30,9 +34,13 @@ footer{color:var(--mut);font-size:12.5px;margin-top:28px;border-top:1px solid va
 <div class="card"><h2>免責</h2><p>網站內容只作觀察名單同教育用途，唔係投資建議。數據來源 Yahoo Finance／Nasdaq，未經獨立審計。</p></div></div>
 <div data-lang="en" style="display:none"><h1>Privacy Policy</h1><p>Last updated: 2026-12-24</p>
 <div class="card"><h2>What do we collect?</h2>
-<p><b>No personal data.</b> This site has no account system, no sign-up, and never asks for your name, email or any personal information (if an email subscription launches, it will be explained separately).</p>
+<p><b>No personal data unless you sign up.</b> You can use the whole site without an account; we only collect the data below if you choose to register.</p>
 <ul>
-<li><b>localStorage (your device)</b>: your language choice (中文 / EN) and watchlist are stored only in your own browser and are never uploaded to any server. You can delete them anytime by clearing site data in your browser.</li>
+<li><b>Account data (Supabase)</b>: your email address and password (stored as a secure hash — we cannot see the original), your watchlist (synced after login so it follows you across devices), and your marketing-consent status and time. Data is stored on Supabase servers, protected by Row Level Security so only your own account can read or write your data.</li>
+<li><b>Email use</b>: your account email is used only for login, sign-up confirmation (double opt-in), password reset and account notices. <b>Promotional email (daily picks / offers) is sent only if you separately tick consent at sign-up</b> — it is unticked by default and optional; every promotional email includes an unsubscribe link that takes effect immediately.</li>
+<li><b>Withdraw consent / delete account</b>: unsubscribe anytime via the link in any promotional email. To delete your account and all data, email us (address shown in the site's subscribe section / sender email) and we will delete your account, watchlist and consent records.</li>
+<li><b>We never sell data</b>: we do not sell, rent or hand over your email or personal data to third parties for marketing.</li>
+<li><b>localStorage (your device)</b>: your language choice (中文 / EN) and, when logged out, your watchlist are stored only in your own browser. You can delete them anytime by clearing site data.</li>
 <li><b>Visitor counter</b>: a hidden hits.sh image counts page loads so we know how many people use the site. It only counts loads — it does not collect IP addresses, device fingerprints or personal data, and uses no tracking cookies.</li>
 <li><b>Hosting</b>: the site is hosted on GitHub Pages; GitHub may record basic server logs under its own privacy policy, which we cannot access and do not use to identify you.</li>
 </ul></div>

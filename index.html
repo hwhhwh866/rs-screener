@@ -91,6 +91,25 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 .subrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .subrow a.btn{display:inline-block;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c;font-weight:700;border-radius:999px;padding:9px 18px;text-decoration:none}
 footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:underline}
+
+#authArea{display:flex;gap:8px;align-items:center;flex:none}
+#authBtn{background:transparent;color:#eaf1f8;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
+#authBtn:hover{border-color:var(--acc);color:var(--acc)}
+#authUser{color:#c3d3e6;font-size:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#authModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70}
+.authbox{background:var(--card);color:var(--txt);max-width:420px;margin:8vh auto;border-radius:16px;padding:22px;max-height:88vh;overflow:auto}
+@media(max-width:700px){.authbox{margin:16px}}
+.authbox h2{margin:0 0 4px;font-size:20px}
+.authbox label.fl{display:block;font-size:13px;color:var(--mut);margin:14px 0 5px}
+.authbox input[type=email],.authbox input[type=password]{width:100%;padding:11px 12px;border-radius:10px;font-size:15px}
+.authtabs{display:flex;gap:8px;margin:14px 0 2px}
+.authtabs button{flex:1;border-radius:999px;padding:9px;font-weight:700}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--mut);margin-top:14px;cursor:pointer}
+.consent input{margin-top:3px;flex:none;width:16px;height:16px}
+.consent a{color:var(--acc)}
+#authSubmit{width:100%;margin-top:18px;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c;border:0;border-radius:999px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+#authMsg{font-size:13px;line-height:1.6;margin-top:12px;min-height:20px}
+.authlink{background:none;border:0;color:var(--acc);font-size:13px;cursor:pointer;padding:6px 0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -103,6 +122,7 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 <div class="tagline" data-i18n="tagline">美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。</div>
 </div>
 <div class="langswitch"><button id="langZh" onclick="setLang('zh')">中文</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+<div id="authArea"><button id="authBtn" data-i18n="authLoginReg" onclick="openAuth()">登入 / 註冊</button></div>
 </div>
 <div class="badges">
 <span class="badge" data-i18n="badge1">全美股掃描</span>
@@ -160,6 +180,22 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 <img id="shareImg" alt="RS.Screener share card" style="margin-top:12px">
 <div class="sharetools"><button data-i18n="shareBtn" onclick="shareImage()">分享</button><button data-i18n="downloadBtn" onclick="downloadShare()">下載 PNG</button></div>
 </div></div>
+<div id="authModal" onclick="if(event.target===this)closeAuth()">
+<div class="authbox">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 data-i18n="authTitle">帳戶</h2><button onclick="closeAuth()" data-i18n="close">關閉</button></div>
+<div class="authtabs"><button id="authTabLogin" class="on" data-i18n="authLogin" onclick="setAuthMode('login')">登入</button><button id="authTabReg" data-i18n="authReg" onclick="setAuthMode('reg')">註冊</button></div>
+<label class="fl" data-i18n="authEmail">電郵</label>
+<input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
+<label class="fl" data-i18n="authPassword">密碼（至少 8 位）</label>
+<input type="password" id="authPassword" autocomplete="current-password">
+<div id="authConsents" style="display:none">
+<label class="consent"><input type="checkbox" id="consentTerms"><span data-i18n-html="consentTerms">我同意<a href="privacy.html" target="_blank">私隱政策</a>同使用條款（必填）。</span></label>
+<label class="consent"><input type="checkbox" id="consentMarketing"><span data-i18n="consentMarketing">我同意接收每日精選同推廣電郵（非必填，可隨時退訂；唔剔唔影響註冊同使用）。</span></label>
+</div>
+<button id="authSubmit" onclick="submitAuth()">登入</button>
+<div id="authMsg"></div>
+<button class="authlink" id="authForgot" data-i18n="authForgot" onclick="forgotPw()">忘記密碼？</button>
+</div></div>
 <section class="panel" id="backtest"><h2 data-i18n="btTitle">透明回測：分數有幾可信？</h2><p class="psum" data-i18n="btIntro">以下係我哋自己做嘅回測結果，唔好嘅數字照寫。結論：呢啲分數只作整理觀察名單，唔係買入訊號。</p>
 <div class="btgrid">
 <div class="btbox" data-i18n-html="btBox1"></div>
@@ -175,6 +211,7 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 <div><a href="guide.html" data-i18n="guideLink">使用教學</a>｜<a href="#backtest" data-i18n="btLink">透明回測</a>｜<a href="privacy.html" data-i18n="privacyLink">私隱政策</a></div>
 </footer>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let D=null,tab='stocks',sortKey='composite',sortDir=-1,indSel=new Set();
 const fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
@@ -193,7 +230,7 @@ btBox1:'<b>見底／見頂分（2026-12-22 回測）</b><ul><li>見底分 ≥60�
 btBox2:'<b>綜合分／EV 分（2026-12-23 回測）</b><ul><li>綜合分 Top 10 之後 20 日相對 SPY excess −0.03pp，無證據跑贏過硬過濾名單</li><li>EV 分 ≥70：excess +1.03pp，但跑贏比率只有 50.2%，中位數近乎打和</li></ul>EV 分有弱排序能力，但唔係真期望值、唔係高勝率。',
 btBox3:'<b>限制</b><ul><li>股票池用現時名單回溯，有 survivorship bias</li><li>入場用取樣收市價，無止蝕、無交易成本</li><li>breadth／RS 領袖成分無歷史全市場數據，未能完整重構</li></ul>只作觀察名單，唔係投資建議。',
 subTitle:'訂閱每日精選',subBody:'每日精選電郵即將推出。想第一時間收到，撳下面按鈕用你嘅電郵程式寄一封訂閱電郵（唔會收集去第三方，亦唔會自動訂閱成功——要收到並確認先算）。',subBtn:'用電郵訂閱（即將推出）',
-guideLink:'使用教學',btLink:'透明回測',privacyLink:'私隱政策',
+authLoginReg:'登入 / 註冊',authTitle:'帳戶',authLogin:'登入',authReg:'註冊',authEmail:'電郵',authPassword:'密碼（至少 8 位）',authForgot:'忘記密碼？',authLogout:'登出',authComing:'帳戶系統即將推出，敬請期待。未登入都可以照用自選股（存喺你部裝置）。',authNeedTerms:'請先剔同意私隱政策同使用條款先可以註冊。',authFill:'請填電郵同密碼（密碼至少 8 位）。',authCheckEmail:'註冊成功！請去你電郵撳確認連結（雙重確認），之後返嚟登入。',authLoggedIn:'登入成功，自選股已同步。',authResetSent:'重設密碼電郵已寄出，請查收（包括垃圾郵件夾）。',authErr:'出錯：',consentTerms:'我同意<a href="privacy.html" target="_blank">私隱政策</a>同使用條款（必填）。',consentMarketing:'我同意接收每日精選同推廣電郵（非必填，可隨時退訂；唔剔唔影響註冊同使用）。',guideLink:'使用教學',btLink:'透明回測',privacyLink:'私隱政策',
 pickSummary:(ms,b)=>{if(!ms)return `今日掃描 ${b.scanned} 隻，${b.pass} 隻過硬過濾，${b.aReady} 隻 A-ready；${b.above200}% 股票高於 200 日線。以下係綜合分最高 5 隻，撳開睇日線圖。`;const mood=ms.greenLight?'QQQ 綠燈已著，市況確認轉強':(ms.bottomProb>=60?'見底分偏高，但 QQQ 綠燈未著，未算確認見底':(ms.topProb>=48?'見頂分偏高，要留意回調風險':'市況未有明確見底或見頂訊號'));return `市況一句：${mood}（見底 ${ms.bottomProb}／見頂 ${ms.topProb}，${b.above200}% 股票高於 200 日線，${b.aReady} 隻 A-ready）。以下係今日綜合分最高 5 隻，撳開睇日線圖；只作觀察，唔係買入建議。`},
 meta:(d,g,sc,pa,ar)=>`數據日期 ${d}｜更新 ${g}｜掃描 ${sc} 隻｜過硬過濾 ${pa} 隻｜A-ready ${ar} 隻`,
 cardSpy:'SPY 相對 200 日線',cardQqq:'QQQ 相對 200 日線',cardAbove50:'股票高於 50 日線',cardAbove200:'股票高於 200 日線',cardRsHigh:'RS 線 10 日內創新高',
@@ -221,7 +258,7 @@ btBox1:'<b>Bottom / Top score (backtested 2026-12-22)</b><ul><li>Bottom score �
 btBox2:'<b>Composite / EV score (backtested 2026-12-23)</b><ul><li>Composite Top 10 forward 20-day excess vs SPY: −0.03pp — no evidence it beats the hard-filtered universe</li><li>EV score ≥70: +1.03pp excess, but only a 50.2% beat rate and a near-flat median</li></ul>The EV score ranks weakly; it is not a true expected value or a high win rate.',
 btBox3:'<b>Limitations</b><ul><li>Universe traced back from today\'s list — survivorship bias</li><li>Entry at sample close, no stop loss, no trading costs</li><li>Breadth / RS-leader components could not be fully reconstructed historically</li></ul>Watchlist only, not investment advice.',
 subTitle:'Subscribe to Daily Picks',subBody:'A daily picks email is coming soon. To be first in line, tap below to send a subscribe email from your own mail app (nothing is collected by a third party, and you are not subscribed until we receive and confirm it).',subBtn:'Subscribe by email (coming soon)',
-guideLink:'Guide',btLink:'Backtests',privacyLink:'Privacy Policy',
+authLoginReg:'Log in / Sign up',authTitle:'Account',authLogin:'Log in',authReg:'Sign up',authEmail:'Email',authPassword:'Password (at least 8 characters)',authForgot:'Forgot password?',authLogout:'Log out',authComing:'Accounts are coming soon. You can still use the watchlist without logging in (stored on your device).',authNeedTerms:'Please tick agreement to the Privacy Policy and Terms before signing up.',authFill:'Please enter your email and a password of at least 8 characters.',authCheckEmail:'Signed up! Please click the confirmation link in your email (double opt-in), then come back and log in.',authLoggedIn:'Logged in — your watchlist is synced.',authResetSent:'Password reset email sent. Please check your inbox (including spam).',authErr:'Error: ',consentTerms:'I agree to the <a href="privacy.html" target="_blank">Privacy Policy</a> and Terms of Use (required).',consentMarketing:'I agree to receive daily picks and promotional emails (optional, unsubscribe anytime; leaving this unticked does not affect sign-up or use).',guideLink:'Guide',btLink:'Backtests',privacyLink:'Privacy Policy',
 pickSummary:(ms,b)=>{if(!ms)return `Scanned ${b.scanned} stocks today, ${b.pass} passed hard filters, ${b.aReady} are A-ready; ${b.above200}% trade above their 200-day line. Below are the top 5 by composite score — tap for the daily chart.`;const mood=ms.greenLight?'QQQ green light is on — the market has confirmed a turn stronger':(ms.bottomProb>=60?'bottom score is elevated but the QQQ green light is still off, so no confirmed bottom yet':(ms.topProb>=48?'top score is elevated — watch pullback risk':'no clear bottom or top signal right now'));return `Market in one line: ${mood} (bottom ${ms.bottomProb} / top ${ms.topProb}, ${b.above200}% of stocks above their 200-day line, ${b.aReady} A-ready). Below are today's top 5 by composite score — tap for the daily chart. Watchlist only, not a buy recommendation.`},
 meta:(d,g,sc,pa,ar)=>`Data date ${d} | Updated ${g} | Scanned ${sc} | Passed hard filters ${pa} | A-ready ${ar}`,
 cardSpy:'SPY vs 200-day line',cardQqq:'QQQ vs 200-day line',cardAbove50:'Stocks above 50-day line',cardAbove200:'Stocks above 200-day line',cardRsHigh:'RS line new high within 10 days',
@@ -248,7 +285,7 @@ function applyStatic(){
  document.getElementById('langZh').classList.toggle('on',lang==='zh');
  document.getElementById('langEn').classList.toggle('on',lang==='en');
 }
-function setLang(l){lang=l==='en'?'en':'zh';localStorage.setItem('rs-lang',lang);applyStatic();updIndCount();if(D)render();if(chartState)showChart(chartState.ticker)}
+function setLang(l){lang=l==='en'?'en':'zh';localStorage.setItem('rs-lang',lang);applyStatic();if(typeof renderAuth==='function')renderAuth();if(document.getElementById('authModal').style.display==='block')setAuthMode(authMode);updIndCount();if(D)render();if(chartState)showChart(chartState.ticker)}
 applyStatic();
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildInd();render()});
@@ -263,8 +300,68 @@ function updIndCount(){document.getElementById('indCount').textContent=indSel.si
 function indOk(s){if(!indSel.size)return true;const m=document.getElementById('indMode').value;return m==='include'?indSel.has(s.industry):!indSel.has(s.industry)}
 let watchlist=[];try{watchlist=JSON.parse(localStorage.getItem('rs-watchlist')||'[]')}catch(e){watchlist=[]}
 function saveWatch(){localStorage.setItem('rs-watchlist',JSON.stringify(watchlist))}
+// ===== Supabase 帳戶系統（前端先行；填入 URL + anon key 後啟用）=====
+const SUPABASE_URL='';
+const SUPABASE_ANON_KEY='';
+let sb=null,authUser=null,authMode='login';
+if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){sb=null}}
+function authMsg(m,ok){const el=document.getElementById('authMsg');el.textContent=m||'';el.style.color=ok?'var(--acc)':'var(--bad)'}
+function openAuth(){document.getElementById('authModal').style.display='block';authMsg(sb?'':t('authComing'),!sb);setAuthMode(authMode)}
+function closeAuth(){document.getElementById('authModal').style.display='none'}
+function setAuthMode(m){authMode=m;document.getElementById('authTabLogin').classList.toggle('on',m==='login');document.getElementById('authTabReg').classList.toggle('on',m==='reg');document.getElementById('authConsents').style.display=m==='reg'?'block':'none';document.getElementById('authSubmit').textContent=m==='reg'?t('authReg'):t('authLogin');document.getElementById('authForgot').style.display=m==='login'?'':'none';document.getElementById('authPassword').autocomplete=m==='reg'?'new-password':'current-password'}
+async function submitAuth(){
+ if(!sb){authMsg(t('authComing'),true);return}
+ const email=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value;
+ if(!email||pw.length<8){authMsg(t('authFill'));return}
+ try{
+  if(authMode==='reg'){
+   if(!document.getElementById('consentTerms').checked){authMsg(t('authNeedTerms'));return}
+   const mk=document.getElementById('consentMarketing').checked;
+   const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{marketing_consent:mk,consent_at:mk?new Date().toISOString():null}}});
+   if(error)throw error;
+   if(data.session){await saveConsent(mk);authMsg(t('authLoggedIn'),true);closeAuth()}else authMsg(t('authCheckEmail'),true);
+  }else{
+   const{error}=await sb.auth.signInWithPassword({email,password:pw});
+   if(error)throw error;
+   authMsg(t('authLoggedIn'),true);closeAuth();
+  }
+ }catch(e){authMsg(t('authErr')+(e.message||e))}
+}
+async function saveConsent(mk){if(!sb||!authUser)return;try{await sb.from('profiles').upsert({user_id:authUser.id,email:authUser.email,marketing_consent:mk,consent_at:mk?new Date().toISOString():null})}catch(e){}}
+async function forgotPw(){
+ if(!sb){authMsg(t('authComing'),true);return}
+ const email=document.getElementById('authEmail').value.trim();
+ if(!email){authMsg(t('authFill'));return}
+ const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ authMsg(error?t('authErr')+error.message:t('authResetSent'),!error);
+}
+async function logout(){if(sb)await sb.auth.signOut();authUser=null;renderAuth()}
+function renderAuth(){
+ const area=document.getElementById('authArea');if(!area)return;
+ if(authUser){area.innerHTML=`<span id="authUser">${authUser.email}</span><button id="authBtn" onclick="logout()">${t('authLogout')}</button>`}
+ else{area.innerHTML=`<button id="authBtn" onclick="openAuth()">${t('authLoginReg')}</button>`}
+}
+async function syncWatchToggle(tk,adding){
+ if(!sb||!authUser)return;
+ try{if(adding)await sb.from('watchlists').upsert({user_id:authUser.id,ticker:tk});else await sb.from('watchlists').delete().eq('user_id',authUser.id).eq('ticker',tk)}catch(e){}
+}
+async function syncWatchOnLogin(){
+ if(!sb||!authUser)return;
+ try{
+  const{data,error}=await sb.from('watchlists').select('ticker').eq('user_id',authUser.id);
+  if(error)throw error;
+  const remote=(data||[]).map(r=>r.ticker);
+  const merged=[...new Set([...watchlist,...remote])];
+  const toUpload=merged.filter(x=>!remote.includes(x));
+  if(toUpload.length)await sb.from('watchlists').upsert(toUpload.map(tk=>({user_id:authUser.id,ticker:tk})));
+  watchlist=merged;saveWatch();if(D)render();
+ }catch(e){}
+}
+if(sb){sb.auth.onAuthStateChange((ev,session)=>{authUser=session?session.user:null;renderAuth();if(authUser&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))syncWatchOnLogin()})}
+renderAuth();
+
 function starBtn(tk){const on=watchlist.includes(tk);return `<button class="starbtn${on?' on':''}" title="${on?t('removeWatch'):t('addWatch')}" onclick="toggleWatch('${tk}',event)">${on?'★':'☆'}</button>`}
-function toggleWatch(tk,ev){if(ev)ev.stopPropagation();watchlist=watchlist.includes(tk)?watchlist.filter(x=>x!==tk):[...watchlist,tk];saveWatch();if(tab==='watch')renderWatch();else render();if(document.getElementById('popup').style.display==='block'&&window._popInd)showGroup(window._popInd)}
+function toggleWatch(tk,ev){if(ev)ev.stopPropagation();const adding=!watchlist.includes(tk);watchlist=adding?[...watchlist,tk]:watchlist.filter(x=>x!==tk);saveWatch();syncWatchToggle(tk,adding);if(tab==='watch')renderWatch();else render();if(document.getElementById('popup').style.display==='block'&&window._popInd)showGroup(window._popInd)}
 function showGroup(ind){window._popInd=ind;
  const rows=D.stocks.filter(s=>s.industry===ind).sort((a,b)=>b.composite-a.composite);
  document.getElementById('popTitle').textContent=ind+t('groupCount')(rows.length);
