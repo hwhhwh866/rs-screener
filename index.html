@@ -48,7 +48,7 @@ button:active{transform:translateY(1px)}
 button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c;border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(46,163,107,.35)}
 input:focus,select:focus{outline:2px solid rgba(76,195,138,.5);outline-offset:1px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tablebox{overflow:auto;max-height:78vh;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.tablebox{overflow:auto;cursor:grab;max-height:78vh;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 th,td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line)}
 thead th,th{position:sticky;top:0;background:var(--thead);z-index:2}
@@ -166,6 +166,9 @@ thead th:first-child{z-index:3;background:var(--thead)}
 tbody tr:nth-child(even) td:first-child{background:var(--card2)}
 tr.clickable:hover td:first-child{background:var(--card2)}
 .tablebox::-webkit-scrollbar{height:10px;width:10px}
+.tablebox.dragging,#tickerBar.dragging{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.tablebox.dragging *{cursor:grabbing!important}
+#tickerBar{cursor:grab}
 .tablebox::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
 .pick .sparkwrap{margin-top:8px}
 @media(max-width:700px){.heatgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.card b{font-size:21px}#resultCount{margin-left:0;width:100%}}
@@ -960,6 +963,38 @@ function chartIndexAt(clientX){
 })();
 window.addEventListener('resize',()=>{if(chartState)drawChart()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChart()});
+
+// Drag-to-scroll for wide tables (mouse left or right button), so desktop users
+// don't need to scroll to the bottom scrollbar first. Touch keeps native swipe.
+(function(){
+ document.querySelectorAll('.tablebox,#tickerBar').forEach(el=>{
+  let down=false,moved=false,btn=0,sx=0,sy=0,sl=0,st=0,suppressClick=false,suppressMenu=false;
+  el.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||(e.button!==0&&e.button!==2))return;
+   down=true;moved=false;btn=e.button;sx=e.clientX;sy=e.clientY;sl=el.scrollLeft;st=el.scrollTop;
+  });
+  el.addEventListener('pointermove',e=>{
+   if(!down)return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(!moved&&Math.hypot(dx,dy)<=5)return;
+   if(!moved){moved=true;el.classList.add('dragging');try{el.setPointerCapture(e.pointerId)}catch(_){}if(window.getSelection)getSelection().removeAllRanges()}
+   e.preventDefault();
+   el.scrollLeft=sl-dx;el.scrollTop=st-dy;
+  });
+  const end=e=>{
+   if(!down)return;down=false;el.classList.remove('dragging');
+   if(moved){suppressClick=true;if(btn===2)suppressMenu=true;setTimeout(()=>{suppressClick=false;suppressMenu=false},350)}
+   moved=false;
+  };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  // A drag must not open the chart / toggle a star / sort on release.
+  el.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false}},true);
+  // Right-click menu: only suppressed after an actual right-button drag (>5px);
+  // a plain right-click keeps the normal browser menu.
+  el.addEventListener('contextmenu',e=>{if(suppressMenu){e.preventDefault();suppressMenu=false}});
+ });
+})();
 
 </script>
 <img src="https://hits.sh/hwhhwh866.github.io/rs-screener.svg" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none">
