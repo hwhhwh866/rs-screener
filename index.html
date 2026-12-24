@@ -126,7 +126,7 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 <button data-tab="market" data-i18n="tab_market">市場重大消息</button>
 <button data-tab="watch" data-i18n="tab_watch">⭐ 自選股</button>
 </div>
-<div class="sharebar"><button data-i18n="shareCard" onclick="openShare()">📤 分享圖卡</button></div>
+<div class="sharebar"><button data-i18n="shareCard" onclick="openShare()">📤 分享自選股圖卡</button></div>
 <div class="controls" id="controls">
 <input id="q" data-i18n-ph="searchPh" placeholder="搜尋代號／行業" size="16">
 <button id="indBtn" data-i18n="indFilter" onclick="toggleInd()">行業篩選</button>
@@ -156,7 +156,7 @@ footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:un
 </div></div>
 <div id="shareModal" onclick="if(event.target===this)this.style.display='none'">
 <div class="sharebox">
-<div style="display:flex;justify-content:space-between;align-items:center"><b data-i18n="shareTitle">分享圖卡</b><button onclick="document.getElementById('shareModal').style.display='none'" data-i18n="close">關閉</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><b data-i18n="shareTitle">分享自選股圖卡</b><button onclick="document.getElementById('shareModal').style.display='none'" data-i18n="close">關閉</button></div>
 <img id="shareImg" alt="RS.Screener share card" style="margin-top:12px">
 <div class="sharetools"><button data-i18n="shareBtn" onclick="shareImage()">分享</button><button data-i18n="downloadBtn" onclick="downloadShare()">下載 PNG</button></div>
 </div></div>
@@ -181,7 +181,7 @@ const fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
 const cls=v=>v>0?'pos':v<0?'neg':'';
 const I18N={
 zh:{docTitle:'RS.Screener｜美股相對強度選股器',tagline:'美股相對強度選股器 — 喺市況唔好嘅時候，搵出仍然跑贏大市嘅強勢股同行業組。',badge1:'全美股掃描',badge2:'RS Rating 排名',badge3:'行業組強度',badge4:'Setup 高EV 名單',badge5:'免費使用',badge6:'自動更新',loading:'載入中…',
-tab_stocks:'個股名單',tab_groups:'行業組排名',tab_etfs:'板塊 ETF',tab_setups:'Setup 高EV',tab_news:'強勢板塊消息',tab_market:'市場重大消息',tab_watch:'⭐ 自選股',shareCard:'📤 分享圖卡',shareTitle:'分享圖卡',shareBtn:'分享',downloadBtn:'下載 PNG',watchEmpty:'未有自選股。喺個股名單、Setup 或行業組彈窗撳星星加入，之後開呢頁即刻睇到佢哋嘅最新排名。',notInList:'未過硬過濾／不在名單',addWatch:'加入自選',removeWatch:'移除自選',cardTop5:'今日綜合分 Top 5',cardDisclaimer:'只作觀察名單，唔係投資建議。分數已回測、未校準，唔係真概率。',cardDate:'數據日期',cardTagline:'美股相對強度選股器',
+tab_stocks:'個股名單',tab_groups:'行業組排名',tab_etfs:'板塊 ETF',tab_setups:'Setup 高EV',tab_news:'強勢板塊消息',tab_market:'市場重大消息',tab_watch:'⭐ 自選股',shareCard:'📤 分享自選股圖卡',shareTitle:'分享自選股圖卡',shareBtn:'分享',downloadBtn:'下載 PNG',watchEmpty:'未有自選股。喺個股名單、Setup 或行業組彈窗撳星星加入，之後開呢頁即刻睇到佢哋嘅最新排名。',notInList:'未過硬過濾／不在名單',addWatch:'加入自選',removeWatch:'移除自選',cardWatch:'⭐ 我嘅自選股',cardMore:'+{n} 隻',cardNotIn:'未過硬過濾',shareEmpty:'未有自選股。先喺個股名單、Setup 或行業組彈窗撳星星加入自選股，再分享你嘅釘選清單。',cardDisclaimer:'只作觀察名單，唔係投資建議。分數已回測、未校準，唔係真概率。',cardDate:'數據日期',cardTagline:'美股相對強度選股器',
 searchPh:'搜尋代號／行業',indFilter:'行業篩選',uniAll:'全部市值 >US$3億',uniLarge:'大型 >US$20億（J Law）',uniMid:'中型 US$3–20億',uniMega:'超大型 >US$100億',tierAll:'全部級別',
 viewAll:'全部股票',viewOff:'進攻型 Beta≥0.9',viewAd:'A/D A 或 B',viewNear:'接近 pivot ≤6%',viewSetup:'有 Setup',viewEv70:'EV 分 ≥70',
 indExclude:'剔除所選行業',indInclude:'只看所選行業',selectAll:'全選',clear:'清除',close:'關閉',zoomOut:'縮小',zoomIn:'放大',reset:'重置',resetTitle:'還原全圖',
@@ -209,7 +209,7 @@ noEcon:'未來幾日無重大美國數據（或日曆未更新）',earnHead:'大
 dailyChart:'日線圖',noChart:'圖表數據待下次更新（下次自動更新後即可睇日線圖）',vol50:'成交量50MA',
 ohlc:(o,h,l,c)=>`開 ${o} 高 ${h} 低 ${l} 收 ${c}`,volLabel:'成交量',showing:n=>`顯示 ${n} 日`},
 en:{docTitle:'RS.Screener | US Relative Strength Stock Screener',tagline:'US relative strength screener — find the stocks and industry groups still beating the market when conditions are tough.',badge1:'Full US market scan',badge2:'RS Rating ranking',badge3:'Industry group strength',badge4:'High-EV setup list',badge5:'Free to use',badge6:'Auto-updating',loading:'Loading…',
-tab_stocks:'Stocks',tab_groups:'Industry Groups',tab_etfs:'Sector ETFs',tab_setups:'High-EV Setups',tab_news:'Strong Sector News',tab_market:'Market Headlines',tab_watch:'⭐ Watchlist',shareCard:'📤 Share Card',shareTitle:'Share Card',shareBtn:'Share',downloadBtn:'Download PNG',watchEmpty:'No watchlist stocks yet. Tap the star in the stock list, setups or industry group popup to add one, then check their latest ranking here.',notInList:'Not passing hard filters / not in list',addWatch:'Add to watchlist',removeWatch:'Remove from watchlist',cardTop5:'Top 5 Composite Today',cardDisclaimer:'Watchlist only, not investment advice. Scores are backtested, uncalibrated, not true probabilities.',cardDate:'Data date',cardTagline:'US Relative Strength Stock Screener',
+tab_stocks:'Stocks',tab_groups:'Industry Groups',tab_etfs:'Sector ETFs',tab_setups:'High-EV Setups',tab_news:'Strong Sector News',tab_market:'Market Headlines',tab_watch:'⭐ Watchlist',shareCard:'📤 Share Watchlist Card',shareTitle:'Share Watchlist Card',shareBtn:'Share',downloadBtn:'Download PNG',watchEmpty:'No watchlist stocks yet. Tap the star in the stock list, setups or industry group popup to add one, then check their latest ranking here.',notInList:'Not passing hard filters / not in list',addWatch:'Add to watchlist',removeWatch:'Remove from watchlist',cardWatch:'⭐ My Watchlist',cardMore:'+{n} more',cardNotIn:'Not in list',shareEmpty:'No watchlist stocks yet. Tap the star in the stock list, setups or industry group popup to pin stocks first, then share your watchlist.',cardDisclaimer:'Watchlist only, not investment advice. Scores are backtested, uncalibrated, not true probabilities.',cardDate:'Data date',cardTagline:'US Relative Strength Stock Screener',
 searchPh:'Search ticker / industry',indFilter:'Industry filter',uniAll:'All market caps >US$300M',uniLarge:'Large >US$2B (J Law)',uniMid:'Mid US$300M–2B',uniMega:'Mega >US$10B',tierAll:'All tiers',
 viewAll:'All stocks',viewOff:'Offensive Beta≥0.9',viewAd:'A/D A or B',viewNear:'Near pivot ≤6%',viewSetup:'Has setup',viewEv70:'EV score ≥70',
 indExclude:'Exclude selected industries',indInclude:'Only selected industries',selectAll:'Select all',clear:'Clear',close:'Close',zoomOut:'Zoom out',zoomIn:'Zoom in',reset:'Reset',resetTitle:'Reset full chart',
@@ -316,6 +316,7 @@ function renderWatch(){
 let shareBlob=null,shareUrl=null;
 function openShare(){
  if(!D)return;
+ if(!watchlist.length){alert(t('shareEmpty'));return}
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#0d1b33');g.addColorStop(1,'#123324');x.fillStyle=g;x.fillRect(0,0,1080,1350);
  x.strokeStyle='#4cc38a';x.lineWidth=14;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(90,215);x.lineTo(165,155);x.lineTo(215,180);x.lineTo(300,90);x.stroke();x.beginPath();x.moveTo(245,88);x.lineTo(302,88);x.lineTo(302,145);x.stroke();
@@ -323,13 +324,20 @@ function openShare(){
  x.fillStyle='#b9cadd';x.font='40px -apple-system,"PingFang HK","Microsoft JhengHei",sans-serif';x.fillText(t('cardTagline'),90,395);
  x.fillStyle='#9fb4ca';x.font='36px sans-serif';x.fillText(t('cardDate')+' '+D.dataDate,90,460);
  const ms=D.marketSignal||{};
- const box=(bx,label,val,color)=>{x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(bx,520,420,190,24);x.fill();x.fillStyle='#b9cadd';x.font='38px -apple-system,"PingFang HK",sans-serif';x.fillText(label,bx+36,590);x.fillStyle=color;x.font='bold 84px sans-serif';x.fillText(val,bx+36,680)};
- box(90,t('bottom'),(ms.bottomProb??'—')+'%','#4cc38a');box(570,t('top'),(ms.topProb??'—')+'%','#f0655f');
- x.fillStyle='#eaf1f8';x.font='40px -apple-system,"PingFang HK",sans-serif';
- x.fillText(t('greenLight')+': '+(ms.greenLight?t('lightOn'):t('lightOff'))+(ms.vix?'   VIX '+ms.vix:''),90,790);
- x.font='bold 48px -apple-system,"PingFang HK",sans-serif';x.fillText(t('cardTop5'),90,885);
- const top5=D.stocks.slice().sort((a,b)=>b.composite-a.composite).slice(0,5);
- x.font='44px sans-serif';top5.forEach((s,i)=>{x.fillStyle='#4cc38a';x.fillText((i+1)+'.',90,955+i*62);x.fillStyle='#eaf1f8';x.fillText(s.ticker,170,955+i*62);x.fillStyle='#b9cadd';x.fillText(fmt(s.composite),760,955+i*62)});
+ x.fillStyle='#eaf1f8';x.font='bold 54px -apple-system,"PingFang HK","Microsoft JhengHei",sans-serif';
+ x.fillText(t('cardWatch')+' ('+watchlist.length+')',90,560);
+ const rows=watchlist.slice(0,8).map(tk=>({tk,s:D.stocks.find(v=>v.ticker===tk)}));
+ rows.forEach((r,i)=>{const y=645+i*64;
+  x.fillStyle='#f5c542';x.font='42px sans-serif';x.fillText('★',90,y);
+  x.fillStyle='#eaf1f8';x.font='bold 46px sans-serif';x.fillText(r.tk,160,y);
+  if(r.s){x.font='40px -apple-system,"PingFang HK",sans-serif';x.fillStyle='#b9cadd';
+   x.fillText(t('hComposite')+' '+fmt(r.s.composite),470,y);
+   x.fillText('RS '+fmt(r.s.rs_rating,0),730,y);
+   x.fillStyle='#4cc38a';x.fillText(r.s.tier||'',880,y);}
+  else{x.font='36px -apple-system,"PingFang HK",sans-serif';x.fillStyle='#8fa5bb';x.fillText(t('cardNotIn'),470,y);}});
+ if(watchlist.length>8){x.fillStyle='#9fb4ca';x.font='38px -apple-system,"PingFang HK",sans-serif';x.fillText(t('cardMore').replace('{n}',watchlist.length-8),160,645+8*64)}
+ x.fillStyle='#9fb4ca';x.font='34px -apple-system,"PingFang HK",sans-serif';
+ x.fillText(t('bottom')+' '+(ms.bottomProb??'—')+'% · '+t('top')+' '+(ms.topProb??'—')+'% · '+t('greenLight')+' '+(ms.greenLight?t('lightOn'):t('lightOff'))+(ms.vix?' · VIX '+ms.vix:''),90,1185);
  x.fillStyle='#4cc38a';x.font='bold 38px sans-serif';x.fillText('hwhhwh866.github.io/rs-screener',90,1300);
  x.fillStyle='#8fa5bb';x.font='26px -apple-system,"PingFang HK",sans-serif';
  const disc=t('cardDisclaimer');x.fillText(disc.slice(0,44),90,1235);if(disc.length>44)x.fillText(disc.slice(44),90,1272);
