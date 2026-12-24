@@ -195,6 +195,17 @@ def metrics(ticker, df, spy, qqq, meta):
     up_dn = float(up_vol / dn_vol) if dn_vol and not math.isnan(dn_vol) else 1.0
     # tightness: 10-day range vs ADR
     range10_pct = float(j["high"].tail(10).max() / j["low"].tail(10).min() - 1) * 100
+    # Pinned-price detection (e.g. buyout/merger-arb pinning): a huge jump then
+    # dead-flat trading, or abnormally low range for a liquid stock. Normal
+    # tight bases keep ADR well above these thresholds, so they survive.
+    adr10 = float(((j["high"] / j["low"] - 1).tail(10)).mean()) * 100
+    close_std10 = float(c.tail(10).std(ddof=0) / c.tail(10).mean()) * 100
+    day_gain = (c / c.shift(1) - 1) * 100
+    gap_gain = (j["open"] / c.shift(1) - 1) * 100
+    jump60 = pd.concat([day_gain.tail(60), gap_gain.tail(60)], axis=1).max(axis=1)
+    max_jump60 = float(jump60.max()); jump_age = int(len(jump60) - 1 - int(jump60.values.argmax()))
+    pinned = bool((max_jump60 > 15 and jump_age >= 5 and adr10 < 1.0)
+                  or (adr10 < 0.6 and close_std10 < 0.5))
     rng = (j["high"] - j["low"]).replace(0, np.nan)
     clv = ((c - j["low"]) - (j["high"] - c)) / rng
     ad_raw = float((clv.tail(65) * v.tail(65)).sum() / v.tail(65).sum())
@@ -221,7 +232,7 @@ def metrics(ticker, df, spy, qqq, meta):
         "higher_high_20d": higher_high, "higher_low_20d": higher_low,
         "dollar_vol_m": float(dollar_vol_m), "adr_pct": float(adr), "beta": beta,
         "vol_ratio_5_20": vol_ratio_5_20, "up_down_vol": up_dn,
-        "range10_pct": range10_pct,
+        "range10_pct": range10_pct, "pinned": pinned, "adr10_pct": adr10,
         "pivot20": float(hi20.iloc[-1]),
         "dist_pivot_pct": float(hi20.iloc[-1] / c.iloc[-1] - 1) * 100,
         "ad_raw": ad_raw, "rs_raw_lag20": rs_raw_lag20,
@@ -335,7 +346,8 @@ def main():
     print("\n=== Sector/theme ETFs ranked by 63d excess vs SPY ===")
     print(etf.to_string(index=False, float_format=lambda x: f"{x:+.1f}"))
     # Hard filters (J Law Stage 2 style): above rising 200MA, liquid.
-    hard = df[(df.vs200_pct > 0) & df.sma200_rising & (df.dollar_vol_m >= 30) & (df.close >= 10)].copy()
+    hard = df[(df.vs200_pct > 0) & df.sma200_rising & (df.dollar_vol_m >= 30) & (df.close >= 10) & ~df.pinned].copy()
+    print(f"Pinned-price filter excluded {int(df.pinned.sum())} stocks: {', '.join(df.loc[df.pinned,'ticker'].head(20))}")
     hard["tier"] = np.where((hard.vs50_pct > 0) & (hard.rs_rating >= 80), "A-ready", "B-watch")
     # --- Setup classification (J Law / Martin Luk / Qullamaggie style) ---
     def classify(r):
