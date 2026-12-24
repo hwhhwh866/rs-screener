@@ -10,6 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hwhhwh866.github.io/rs-screener/">
 <meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M10 46 L24 34 L34 39 L54 16' fill='none' stroke='%234cc38a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 14 H55 V27' fill='none' stroke='%234cc38a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#0b1220;--bg2:#0f1830;--card:#141e30;--card2:#182540;--txt:#eaf1f8;--mut:#94a7bd;--acc:#4cc38a;--acc2:#2ea36b;--bad:#f0655f;--line:#24334d;--shadow:0 10px 30px rgba(0,0,0,.35);--thead:#101b2e;--zebra:rgba(255,255,255,.025)}
@@ -75,6 +80,17 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 .sharebox img{width:100%;border-radius:12px;border:1px solid var(--line)}
 .sharetools{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 @media(max-width:700px){.sharebox{margin:10px}}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0;box-shadow:var(--shadow)}
+.panel h2{font-size:18px;margin:0 0 6px}.panel .psum{color:var(--mut);font-size:13.5px;line-height:1.65;margin:0 0 12px}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;transition:border-color .15s}
+.pick:hover{border-color:var(--acc)}.pick .rk{color:var(--mut);font-size:12px}.pick .tk{font-size:19px;font-weight:800;margin:2px 0}.pick .sc{color:var(--acc);font-weight:700}.pick .ind{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.4}
+.btgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.btbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;line-height:1.7;color:var(--mut)}
+.btbox b{color:var(--txt)}.btbox ul{margin:6px 0;padding-left:18px}
+.subrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.subrow a.btn{display:inline-block;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#06130c;font-weight:700;border-radius:999px;padding:9px 18px;text-decoration:none}
+footer a{color:var(--acc);text-decoration:none}footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -98,6 +114,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 </div>
 <div class="sub" id="meta" data-i18n="loading">載入中…</div>
 </header>
+<section class="panel" id="picks"><h2 data-i18n="picksTitle">今日精選</h2><p class="psum" id="pickSummary">載入中…</p><div class="pickgrid" id="pickGrid"></div></section>
 <div class="cards" id="cards"></div>
 <div id="msig"></div>
 <div class="tabs">
@@ -143,10 +160,19 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:rgba(76,195,138,.10
 <img id="shareImg" alt="RS.Screener share card" style="margin-top:12px">
 <div class="sharetools"><button data-i18n="shareBtn" onclick="shareImage()">分享</button><button data-i18n="downloadBtn" onclick="downloadShare()">下載 PNG</button></div>
 </div></div>
+<section class="panel" id="backtest"><h2 data-i18n="btTitle">透明回測：分數有幾可信？</h2><p class="psum" data-i18n="btIntro">以下係我哋自己做嘅回測結果，唔好嘅數字照寫。結論：呢啲分數只作整理觀察名單，唔係買入訊號。</p>
+<div class="btgrid">
+<div class="btbox" data-i18n-html="btBox1"></div>
+<div class="btbox" data-i18n-html="btBox2"></div>
+<div class="btbox" data-i18n-html="btBox3"></div>
+</div></section>
+<section class="panel" id="subscribe"><h2 data-i18n="subTitle">訂閱每日精選</h2><p class="psum" data-i18n="subBody">每日精選電郵即將推出。想第一時間收到，撳下面按鈕用你嘅電郵程式寄一封訂閱電郵畀我哋（唔會收集去第三方，亦唔會自動訂閱成功——要我哋收到並確認先算）。</p>
+<div class="subrow"><a class="btn" href="mailto:?subject=Subscribe%20RS.Screener" data-i18n="subBtn">用電郵訂閱（即將推出）</a></div></section>
 <p class="note"><b data-i18n="noteTitle">方法與免責</b><br><span data-i18n-html="noteBody">撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。</span></p>
 <footer>
 <div><span class="fbrand">RS.Screener</span><span data-i18n="footerBrand">｜美股相對強度選股器</span></div>
 <div data-i18n="footerNote">數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議</div>
+<div><a href="guide.html" data-i18n="guideLink">使用教學</a>｜<a href="#backtest" data-i18n="btLink">透明回測</a>｜<a href="privacy.html" data-i18n="privacyLink">私隱政策</a></div>
 </footer>
 </div>
 <script>
@@ -162,6 +188,13 @@ indExclude:'剔除所選行業',indInclude:'只看所選行業',selectAll:'全�
 chartHint:'撳背景退出 · 雙指/滾輪縮放 · 拖動平移 · 雙擊圖表放大/還原｜日線 hollow candles｜EMA 9／21／50／150｜成交量＋50日平均線',
 noteTitle:'方法與免責',footerBrand:'｜美股相對強度選股器',footerNote:'數據來源 Yahoo Finance／Nasdaq，未經獨立審計｜只作觀察名單，唔係投資建議',
 noteBody:'撳任何一隻股票（個股名單／Setup／行業組彈窗）可開日線圖。方法：全美上市股票先以市值 &gt; US$3 億、股價 ≥ US$10 預篩，再以高於上升中的 200 日線及成交額 ≥ US$3,000 萬作硬過濾，按 RS Rating、RS 線、趨勢、結構、成交量、行業組強度同 A/D 評分。數據來源 Yahoo Finance／Nasdaq，未經獨立審計；綜合評分已回測（2026-12-23），無證據顯示能跑贏，只作觀察名單，唔係投資建議。美股時段每15分鐘、收市後定版自動更新（即市數據用未收市價，訊號以收市定版為準）。Setup 分類參考 J Law／Martin Luk／Qullamaggie 公開方法（Breakout 近 pivot、Pullback 9/21EMA、Episodic Pivot、RS 線先創新高、Tight base）；EV 分係以 setup 質素、止蝕距離相對 ADR、RS、行業組強度同流動性計嘅代理分，已回測（2018–2026 排序測試），但唔係真期望值，亦唔係高勝率保證。消息標題來自 Yahoo Finance，未經核實，唔係基本面結論。',
+picksTitle:'今日精選',btTitle:'透明回測：分數有幾可信？',btIntro:'以下係我哋自己做嘅回測結果，唔好嘅數字照寫。結論：呢啲分數只作整理觀察名單，唔係買入訊號。',
+btBox1:'<b>見底／見頂分（2026-12-22 回測）</b><ul><li>見底分 ≥60：獨立事件命中 53.6%，同基準 53.4% 幾乎無分別</li><li>見底分 ≥80：命中 70%，但 27 年只有 10 次</li><li>見頂分 ≥48 首次升穿：命中 16.5%，低過基準 18.2%</li></ul>所以分數唔係真概率，只係啟發式訊號分。',
+btBox2:'<b>綜合分／EV 分（2026-12-23 回測）</b><ul><li>綜合分 Top 10 之後 20 日相對 SPY excess −0.03pp，無證據跑贏過硬過濾名單</li><li>EV 分 ≥70：excess +1.03pp，但跑贏比率只有 50.2%，中位數近乎打和</li></ul>EV 分有弱排序能力，但唔係真期望值、唔係高勝率。',
+btBox3:'<b>限制</b><ul><li>股票池用現時名單回溯，有 survivorship bias</li><li>入場用取樣收市價，無止蝕、無交易成本</li><li>breadth／RS 領袖成分無歷史全市場數據，未能完整重構</li></ul>只作觀察名單，唔係投資建議。',
+subTitle:'訂閱每日精選',subBody:'每日精選電郵即將推出。想第一時間收到，撳下面按鈕用你嘅電郵程式寄一封訂閱電郵（唔會收集去第三方，亦唔會自動訂閱成功——要收到並確認先算）。',subBtn:'用電郵訂閱（即將推出）',
+guideLink:'使用教學',btLink:'透明回測',privacyLink:'私隱政策',
+pickSummary:(ms,b)=>{if(!ms)return `今日掃描 ${b.scanned} 隻，${b.pass} 隻過硬過濾，${b.aReady} 隻 A-ready；${b.above200}% 股票高於 200 日線。以下係綜合分最高 5 隻，撳開睇日線圖。`;const mood=ms.greenLight?'QQQ 綠燈已著，市況確認轉強':(ms.bottomProb>=60?'見底分偏高，但 QQQ 綠燈未著，未算確認見底':(ms.topProb>=48?'見頂分偏高，要留意回調風險':'市況未有明確見底或見頂訊號'));return `市況一句：${mood}（見底 ${ms.bottomProb}／見頂 ${ms.topProb}，${b.above200}% 股票高於 200 日線，${b.aReady} 隻 A-ready）。以下係今日綜合分最高 5 隻，撳開睇日線圖；只作觀察，唔係買入建議。`},
 meta:(d,g,sc,pa,ar)=>`數據日期 ${d}｜更新 ${g}｜掃描 ${sc} 隻｜過硬過濾 ${pa} 隻｜A-ready ${ar} 隻`,
 cardSpy:'SPY 相對 200 日線',cardQqq:'QQQ 相對 200 日線',cardAbove50:'股票高於 50 日線',cardAbove200:'股票高於 200 日線',cardRsHigh:'RS 線 10 日內創新高',
 msigTitle:'股市見底／見頂概率',msigNote:'啟發式訊號分（2000–2026 指數／VIX 部分已回測，分數未校準，唔係真概率）',bottom:'見底',top:'見頂',greenLight:'QQQ 綠燈',lightOn:'已著',lightOff:'未著',spyLow:'SPY 20日低位',
@@ -183,6 +216,13 @@ indExclude:'Exclude selected industries',indInclude:'Only selected industries',s
 chartHint:'Tap background to exit · Pinch/scroll to zoom · Drag to pan · Double-tap to zoom/reset | Daily hollow candles | EMA 9/21/50/150 | Volume + 50-day average',
 noteTitle:'Method & Disclaimer',footerBrand:' | US Relative Strength Stock Screener',footerNote:'Data: Yahoo Finance / Nasdaq, not independently audited | Watchlist only, not investment advice',
 noteBody:'Click any stock (stock list / setups / industry group popup) to open its daily chart. Method: all US-listed stocks are pre-screened by market cap &gt; US$300M and price ≥ US$10, then hard-filtered to those above a rising 200-day line with dollar volume ≥ US$30M, and scored on RS Rating, RS line, trend, structure, volume, industry group strength and A/D. Data from Yahoo Finance / Nasdaq, not independently audited; the composite score has been backtested (2026-12-23) with no evidence it beats the filtered universe — watchlist only, not investment advice. Auto-updates every 15 minutes during US market hours and finalises after the close (intraday data uses unclosed prices; signals are based on the closing version). Setup types reference the public methods of J Law / Martin Luk / Qullamaggie (breakout near pivot, pullback to 9/21EMA, episodic pivot, RS line new high first, tight base); the EV score is a proxy based on setup quality, stop distance relative to ADR, RS, group strength and liquidity, backtested as a 2018–2026 ranking test, but it is not a true expected value nor a high win-rate guarantee. News headlines come from Yahoo Finance, unverified, and are not fundamental conclusions.',
+picksTitle:"Today's Picks",btTitle:'Transparent Backtests: How Much Can You Trust These Scores?',btIntro:'These are our own backtest results, including the unflattering numbers. Conclusion: the scores only organise a watchlist — they are not buy signals.',
+btBox1:'<b>Bottom / Top score (backtested 2026-12-22)</b><ul><li>Bottom score ≥60: 53.6% hit rate on independent events, almost identical to the 53.4% base rate</li><li>Bottom score ≥80: 70% hit rate, but only 10 events in 27 years</li><li>Top score first crossing ≥48: 16.5% hit rate, below the 18.2% base rate</li></ul>So the scores are not true probabilities, only heuristic signal scores.',
+btBox2:'<b>Composite / EV score (backtested 2026-12-23)</b><ul><li>Composite Top 10 forward 20-day excess vs SPY: −0.03pp — no evidence it beats the hard-filtered universe</li><li>EV score ≥70: +1.03pp excess, but only a 50.2% beat rate and a near-flat median</li></ul>The EV score ranks weakly; it is not a true expected value or a high win rate.',
+btBox3:'<b>Limitations</b><ul><li>Universe traced back from today\'s list — survivorship bias</li><li>Entry at sample close, no stop loss, no trading costs</li><li>Breadth / RS-leader components could not be fully reconstructed historically</li></ul>Watchlist only, not investment advice.',
+subTitle:'Subscribe to Daily Picks',subBody:'A daily picks email is coming soon. To be first in line, tap below to send a subscribe email from your own mail app (nothing is collected by a third party, and you are not subscribed until we receive and confirm it).',subBtn:'Subscribe by email (coming soon)',
+guideLink:'Guide',btLink:'Backtests',privacyLink:'Privacy Policy',
+pickSummary:(ms,b)=>{if(!ms)return `Scanned ${b.scanned} stocks today, ${b.pass} passed hard filters, ${b.aReady} are A-ready; ${b.above200}% trade above their 200-day line. Below are the top 5 by composite score — tap for the daily chart.`;const mood=ms.greenLight?'QQQ green light is on — the market has confirmed a turn stronger':(ms.bottomProb>=60?'bottom score is elevated but the QQQ green light is still off, so no confirmed bottom yet':(ms.topProb>=48?'top score is elevated — watch pullback risk':'no clear bottom or top signal right now'));return `Market in one line: ${mood} (bottom ${ms.bottomProb} / top ${ms.topProb}, ${b.above200}% of stocks above their 200-day line, ${b.aReady} A-ready). Below are today's top 5 by composite score — tap for the daily chart. Watchlist only, not a buy recommendation.`},
 meta:(d,g,sc,pa,ar)=>`Data date ${d} | Updated ${g} | Scanned ${sc} | Passed hard filters ${pa} | A-ready ${ar}`,
 cardSpy:'SPY vs 200-day line',cardQqq:'QQQ vs 200-day line',cardAbove50:'Stocks above 50-day line',cardAbove200:'Stocks above 200-day line',cardRsHigh:'RS line new high within 10 days',
 msigTitle:'Market Bottom / Top Signal',msigNote:'Heuristic signal score (2000–2026 index/VIX part backtested, uncalibrated, not a true probability)',bottom:'Bottom',top:'Top',greenLight:'QQQ green light',lightOn:'On',lightOff:'Off',spyLow:'SPY 20-day low',
@@ -235,6 +275,9 @@ function showGroup(ind){window._popInd=ind;
 function render(){
  const b=D.breadth,spy=D.regime[0],qqq=D.regime[1];
  document.getElementById('meta').textContent=t('meta')(D.dataDate,D.generatedAt||'',b.scanned,b.pass,b.aReady);
+ const top5=D.stocks.slice().sort((a,b)=>b.composite-a.composite).slice(0,5);
+ document.getElementById('pickSummary').textContent=t('pickSummary')(D.marketSignal,b);
+ document.getElementById('pickGrid').innerHTML=top5.map((s,i)=>`<div class="pick" title="${t('clickChart')}" onclick="showChart('${s.ticker}')"><div class="rk">#${i+1} · ${s.tier}</div><div class="tk">${starBtn(s.ticker)}${s.ticker}</div><div class="sc">${t('hComposite')} ${fmt(s.composite)} · RS ${fmt(s.rs_rating,0)}</div><div class="ind">${s.industry||''}${s.setup_label?'｜'+s.setup_label:''}</div></div>`).join('');
  document.getElementById('cards').innerHTML=`
   <div class="card"><b class="${cls(spy.vs200_pct)}">${fmt(spy.vs200_pct)}%</b><span>${t('cardSpy')}</span></div>
   <div class="card"><b class="${cls(qqq.vs200_pct)}">${fmt(qqq.vs200_pct)}%</b><span>${t('cardQqq')}</span></div>

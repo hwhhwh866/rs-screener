@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RS.Screener 私隱政策 Privacy Policy</title>
+<meta name="description" content="RS.Screener 私隱政策：無帳戶、唔收集個人資料，自選股同語言選擇只存喺你自己裝置，訪客計數唔追蹤個人。">
+<meta property="og:title" content="RS.Screener 私隱政策 Privacy Policy">
+<meta property="og:description" content="無帳戶、唔收集個人資料；自選股只存喺你自己裝置。">
+<meta property="og:type" content="article"><meta property="og:url" content="https://hwhhwh866.github.io/rs-screener/privacy.html">
+<meta name="theme-color" content="#0b1220"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>:root{color-scheme:light dark;--bg:#0b1220;--card:#141e30;--txt:#eaf1f8;--mut:#94a7bd;--acc:#4cc38a;--line:#24334d}
+@media(prefers-color-scheme:light){:root{--bg:#eef2f7;--card:#fff;--txt:#14202f;--mut:#5b6b7d;--acc:#1d9d63;--line:#d9e3ef}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.75}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 40px}h1{font-size:26px}h2{font-size:19px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0}
+a{color:var(--acc)}p,li{color:var(--mut)}b{color:var(--txt)}
+.lang{display:flex;gap:8px;margin:14px 0}.lang button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer}
+.lang button.on{background:var(--acc);color:#06130c}
+footer{color:var(--mut);font-size:12.5px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}</style></head><body><div class="wrap">
+<p><a href="index.html">← RS.Screener</a></p>
+<div class="lang"><button id="bZh" onclick="setL('zh')">中文</button><button id="bEn" onclick="setL('en')">EN</button></div>
+<div data-lang="zh"><h1>私隱政策</h1><p>最後更新：2026-12-24</p>
+<div class="card"><h2>我哋收集咩？</h2>
+<p><b>唔收集個人資料。</b>呢個網站無帳戶系統，唔使註冊，唔會要求你嘅姓名、電郵或任何個人資料（訂閱電郵功能推出時會另外說明）。</p>
+<ul>
+<li><b>localStorage（你部裝置）</b>：語言選擇（中文／EN）同自選股名單只存喺你自己裝置嘅瀏覽器，唔會上傳去任何伺服器。你可以隨時喺瀏覽器清除網站數據刪走佢哋。</li>
+<li><b>訪客計數</b>：網站用 hits.sh 一張隱藏小圖計頁面載入次數，畀我哋知道有幾多人用。佢只計次數，唔收集 IP、裝置指紋或個人資料，亦唔用 cookie 追蹤你。</li>
+<li><b>託管</b>：網站放喺 GitHub Pages，GitHub 可能按其私隱政策記錄基本伺服器日誌，我哋接觸唔到亦唔會用嚟識別你。</li>
+</ul></div>
+<div class="card"><h2>將來有廣告會點？</h2>
+<p>如果將來加入廣告（例如 Google AdSense），廣告商可能會用 cookie 顯示廣告。到時我哋會先更新呢頁政策，寫明用邊間廣告商、收集咩、點樣退出，先至上線。</p></div>
+<div class="card"><h2>免責</h2><p>網站內容只作觀察名單同教育用途，唔係投資建議。數據來源 Yahoo Finance／Nasdaq，未經獨立審計。</p></div></div>
+<div data-lang="en" style="display:none"><h1>Privacy Policy</h1><p>Last updated: 2026-12-24</p>
+<div class="card"><h2>What do we collect?</h2>
+<p><b>No personal data.</b> This site has no account system, no sign-up, and never asks for your name, email or any personal information (if an email subscription launches, it will be explained separately).</p>
+<ul>
+<li><b>localStorage (your device)</b>: your language choice (中文 / EN) and watchlist are stored only in your own browser and are never uploaded to any server. You can delete them anytime by clearing site data in your browser.</li>
+<li><b>Visitor counter</b>: a hidden hits.sh image counts page loads so we know how many people use the site. It only counts loads — it does not collect IP addresses, device fingerprints or personal data, and uses no tracking cookies.</li>
+<li><b>Hosting</b>: the site is hosted on GitHub Pages; GitHub may record basic server logs under its own privacy policy, which we cannot access and do not use to identify you.</li>
+</ul></div>
+<div class="card"><h2>What if ads are added later?</h2>
+<p>If advertising (for example Google AdSense) is added in future, the ad provider may use cookies to serve ads. Before that goes live, this policy will be updated to name the provider, what is collected, and how to opt out.</p></div>
+<div class="card"><h2>Disclaimer</h2><p>Site content is a watchlist and educational material only, not investment advice. Data from Yahoo Finance / Nasdaq, not independently audited.</p></div></div>
+<footer>RS.Screener｜<a href="index.html">Home</a>｜<a href="guide.html">Guide / 使用教學</a></footer>
+</div><script>
+let lang=localStorage.getItem('rs-lang')==='en'?'en':'zh';
+function setL(l){lang=l;localStorage.setItem('rs-lang',l);document.documentElement.lang=l==='en'?'en':'zh-HK';
+document.querySelectorAll('[data-lang]').forEach(e=>e.style.display=e.dataset.lang===l?'':'none');
+document.getElementById('bZh').classList.toggle('on',l==='zh');document.getElementById('bEn').classList.toggle('on',l==='en');}
+setL(lang);
+</script></body></html>

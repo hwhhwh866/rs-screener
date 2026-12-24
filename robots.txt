@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hwhhwh866.github.io/rs-screener/sitemap.xml
