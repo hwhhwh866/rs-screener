@@ -224,6 +224,8 @@ def metrics(ticker, df, spy, qqq, meta):
         "excess21_vs_spy": ret(c, 21) - ret(j["spy"], 21),
         "excess63_vs_spy": ret(c, 63) - ret(j["spy"], 63),
         "excess63_vs_qqq": ret(c, 63) - ret(j["qqq"], 63),
+        "excess126_vs_spy": ret(c, 126) - ret(j["spy"], 126),
+        "excess21_vs_qqq": ret(c, 21) - ret(j["qqq"], 21),
         "rs_raw": rs_raw,
         "rs_line_vs_high_pct": float(rs.iloc[-1] / rs_hi252 - 1) * 100,
         "rs_line_63d_pct": ret(rs, 63),
@@ -246,6 +248,8 @@ def metrics(ticker, df, spy, qqq, meta):
         "low10": float(j["low"].tail(10).min()),
         "ret10": ret(c, 10),
         "excess63_lag20": ret_at(c,63,20) - ret_at(j["spy"],63,20),
+        "excess21_lag20": ret_at(c,21,20) - ret_at(j["spy"],21,20),
+        "excess126_lag20": ret_at(c,126,20) - ret_at(j["spy"],126,20),
     }
 
 
@@ -298,16 +302,25 @@ def main():
     g = df.groupby("industry").agg(
         n=("ticker","count"), med_rs=("rs_rating","median"),
         med_excess63=("excess63_vs_spy","median"),
+        med_excess21=("excess21_vs_spy","median"), med_ret21=("ret21","median"),
+        med_excess126=("excess126_vs_spy","median"),
         pct_above200=("vs200_pct", lambda x: (x>0).mean()*100),
         pct_above50=("vs50_pct", lambda x: (x>0).mean()*100),
         med_rs_raw=("rs_raw","median"), med_rs_raw_lag=("rs_raw_lag20","median"),
         med_excess63_lag=("excess63_lag20","median"),
+        med_excess21_lag=("excess21_lag20","median"),
+        med_excess126_lag=("excess126_lag20","median"),
         leaders=("ticker", lambda x: ",".join(df.loc[x.index].nlargest(3,"score")["ticker"])),
     ).reset_index()
     g = g[g.n >= 3].copy()
-    # Group strength = 12m RS (50%) + recent 63d excess vs SPY (50%), MarketSurge-style 6m emphasis
-    g["group_strength"] = g["med_rs_raw"].rank(pct=True)*50 + g["med_excess63"].rank(pct=True)*50
-    g["group_strength_lag"] = g["med_rs_raw_lag"].rank(pct=True)*50 + g["med_excess63_lag"].rank(pct=True)*50
+    # Group strength (2026-12-24, per user: rank by RS + multi-window excess vs market):
+    #   median 12m RS raw 25% + median excess vs SPY: 21d 30% + 63d 25% + 126d 20%.
+    # Recent window carries the largest single weight so sector rotation (e.g.
+    # cybersecurity / networking turning strong) shows up in weeks, not months.
+    g["group_strength"] = (g["med_rs_raw"].rank(pct=True)*25 + g["med_excess21"].rank(pct=True)*30
+                           + g["med_excess63"].rank(pct=True)*25 + g["med_excess126"].rank(pct=True)*20)
+    g["group_strength_lag"] = (g["med_rs_raw_lag"].rank(pct=True)*25 + g["med_excess21_lag"].rank(pct=True)*30
+                               + g["med_excess63_lag"].rank(pct=True)*25 + g["med_excess126_lag"].rank(pct=True)*20)
     g["group_rank"] = g["group_strength"].rank(ascending=False).astype(int)
     g["group_rank_20d_ago"] = g["group_strength_lag"].rank(ascending=False).astype(int)
     g["rank_change_20d"] = g["group_rank_20d_ago"] - g["group_rank"]
@@ -316,7 +329,14 @@ def main():
     rank_map = dict(zip(g.industry, g.group_rank)); pct_map = dict(zip(g.industry, 1-(g.group_rank-1)/max(len(g)-1,1)))
     df["group_rank"] = df["industry"].map(rank_map)
     df["group_pct"] = df["industry"].map(pct_map).fillna(0.5)
-    df["composite"] = (0.85*df["score"] + df["group_pct"]*10 + df["ad_raw"].rank(pct=True)*5).round(1)
+    # Excess score (2026-12-24): multi-window excess vs SPY percentile blend,
+    # recent window heaviest: 21d 40% + 63d 35% + 126d 25% (0-100).
+    df["excess_score"] = (df["excess21_vs_spy"].rank(pct=True)*40 + df["excess63_vs_spy"].rank(pct=True)*35
+                          + df["excess126_vs_spy"].rank(pct=True)*25).round(1)
+    # Composite = 70% base score (RS Rating is its largest leg, 25/100) + 15% excess
+    # score + 10% group strength percentile + 5% A/D percentile.
+    df["composite"] = (0.70*df["score"] + df["excess_score"]*0.15 + df["group_pct"]*10
+                       + df["ad_raw"].rank(pct=True)*5).round(1)
     print(f"\n=== Breadth ({len(df)} stocks) ===")
     print(f"Above 50DMA {(df.vs50_pct>0).mean()*100:.0f}% | Above 200DMA {(df.vs200_pct>0).mean()*100:.0f}% | "
           f"RS rating>=80 {(df.rs_rating>=80).sum()} | RS line new high 10d {df.rs_new_high_10d.sum()}")
