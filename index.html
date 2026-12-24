@@ -301,8 +301,8 @@ function indOk(s){if(!indSel.size)return true;const m=document.getElementById('i
 let watchlist=[];try{watchlist=JSON.parse(localStorage.getItem('rs-watchlist')||'[]')}catch(e){watchlist=[]}
 function saveWatch(){localStorage.setItem('rs-watchlist',JSON.stringify(watchlist))}
 // ===== Supabase 帳戶系統（前端先行；填入 URL + anon key 後啟用）=====
-const SUPABASE_URL='';
-const SUPABASE_ANON_KEY='';
+const SUPABASE_URL='https://wurezyupdfsudlediauv.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_RKJyT4VcpfcVZTAFsRUZng_TFCLV_BZ';
 let sb=null,authUser=null,authMode='login';
 if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){sb=null}}
 function authMsg(m,ok){const el=document.getElementById('authMsg');el.textContent=m||'';el.style.color=ok?'var(--acc)':'var(--bad)'}
